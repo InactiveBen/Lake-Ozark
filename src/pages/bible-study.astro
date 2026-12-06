@@ -1,0 +1,240 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const heroImage = {
+  url: "https://usercontent.donork.it/clients/LOCC/69CA977C-2462-4E2A-B067-A2FCD5D87A3F.jpeg",
+  alt: "Lake Ozark Christian Church sanctuary"
+};
+---
+
+<Layout title="Sunday Bible Study">
+<link rel="preload" href={heroImage.url} as="image" fetchpriority="high" />
+
+<!-- Hero -->
+<section class="relative overflow-hidden bg-gray-900">
+  <div class="absolute inset-0">
+    <img
+      src={heroImage.url}
+      alt={heroImage.alt}
+      class="w-full h-full object-cover"
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+    />
+    <div class="absolute inset-0 bg-black/55"></div>
+  </div>
+
+  <div class="relative container mx-auto px-6 py-32 md:py-44">
+    <div class="max-w-4xl">
+      <p class="text-xl md:text-2xl text-white/90 mb-4 font-light leading-relaxed">
+        Every Sunday at 9:30 AM
+      </p>
+      <h1 class="text-5xl md:text-7xl font-semibold text-white mb-8 leading-tight tracking-tight">
+        Sunday Bible Study
+      </h1>
+      <p class="text-lg md:text-xl text-white/80 mb-12 max-w-2xl font-light leading-relaxed">
+        Open to all ages and backgrounds. Come ready to read, ask questions, and grow in your faith alongside a welcoming community.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <a
+          href="#details"
+          class="inline-flex items-center justify-center px-8 py-4 bg-brand hover:bg-brand-dark text-white font-medium rounded-lg transition-all duration-300 text-lg"
+        >
+          Details & Location
+        </a>
+        <a
+          href="mailto:office@lakeozarkdisciples.org"
+          class="inline-flex items-center justify-center px-8 py-4 bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900 font-medium rounded-lg transition-all duration-300 text-lg"
+        >
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="details" class="py-20 bg-white">
+  <div class="container mx-auto px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-2 gap-16 items-start">
+        <div>
+          <p class="text-sm font-semibold text-brand uppercase tracking-wider mb-4">About the Study</p>
+          <h2 class="text-3xl lg:text-4xl font-semibold text-gray-900 mb-6">
+            Dig deeper into God's Word
+          </h2>
+          <p class="text-gray-600 mb-6 leading-relaxed">
+            Our Sunday Bible Study meets every week between the early and late worship services. It's a relaxed, conversational setting where we work through Scripture together — asking questions, sharing insights, and applying what we learn to everyday life.
+          </p>
+          <p class="text-gray-600 mb-8 leading-relaxed">
+            Whether you've read the Bible your whole life or you're picking it up for the first time, you'll find a genuinely welcoming group here. No prior knowledge required — just a willingness to learn and an open heart.
+          </p>
+
+          <div class="bg-gray-50 rounded-xl p-6 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-medium text-gray-900">Every Sunday at 9:30 AM</p>
+                <p class="text-sm text-gray-500">Between the 8:30 AM (May–Sep) and 10:30 AM services</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-medium text-gray-900">1560 Bagnell Dam Blvd</p>
+                <p class="text-sm text-gray-500">Lake Ozark, MO 65049 · Free parking available</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-medium text-gray-900">Open to all ages</p>
+                <p class="text-sm text-gray-500">No registration required — just show up</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sunday Schedule sidebar -->
+        <div class="lg:py-4">
+          <p class="text-sm font-semibold text-brand uppercase tracking-wider mb-4">Sunday Schedule</p>
+          <div class="space-y-3">
+            <div class="flex items-center gap-4 p-4 rounded-lg border border-gray-200">
+              <span class="text-sm font-semibold text-gray-500 w-16 flex-shrink-0">8:30 AM</span>
+              <div>
+                <p class="font-medium text-gray-900">Early Worship Service</p>
+                <p class="text-xs text-gray-500">May – September only</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 p-4 rounded-lg border-2 border-brand/30 bg-brand/5">
+              <span class="text-sm font-semibold text-brand w-16 flex-shrink-0">9:30 AM</span>
+              <div>
+                <p class="font-semibold text-gray-900">Bible Study</p>
+                <p class="text-xs text-gray-500">Every Sunday · All are welcome</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 p-4 rounded-lg border border-gray-200">
+              <span class="text-sm font-semibold text-gray-500 w-16 flex-shrink-0">10:30 AM</span>
+              <div>
+                <p class="font-medium text-gray-900">Worship Service</p>
+                <p class="text-xs text-gray-500">About an hour · Casual dress welcome</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 p-6 rounded-xl bg-gray-50 border border-gray-100">
+            <p class="text-sm font-semibold text-gray-900 mb-2">New to Bible Study?</p>
+            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+              You don't need to bring anything or know anything ahead of time. We'll provide materials. Just come as you are.
+            </p>
+            <a
+              href="mailto:office@lakeozarkdisciples.org"
+              class="text-sm font-medium text-brand hover:text-brand-dark inline-flex items-center gap-1"
+            >
+              Email us with questions
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What to Expect -->
+<section class="py-20 bg-white">
+  <div class="container mx-auto px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <p class="text-sm font-semibold text-brand uppercase tracking-wider mb-4">What to Expect</p>
+        <h2 class="text-3xl lg:text-4xl font-semibold text-gray-900 mb-4">How we study together</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          Each week follows a simple format — read, discuss, apply. It's conversational, not a lecture.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center p-8 rounded-xl border border-gray-200">
+          <div class="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Scripture Reading</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            We read directly from the Bible together, working through books or themes over several weeks so you can follow the full context.
+          </p>
+        </div>
+
+        <div class="text-center p-8 rounded-xl border border-gray-200">
+          <div class="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Open Discussion</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            Questions are encouraged. We discuss what the passage means, what it meant in its original context, and what it means for us today.
+          </p>
+        </div>
+
+        <div class="text-center p-8 rounded-xl border border-gray-200">
+          <div class="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Prayer & Application</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            We close with prayer, bringing what we've studied into our daily lives and lifting up one another's needs to God.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 bg-white">
+  <div class="container mx-auto px-6">
+    <div class="max-w-3xl mx-auto text-center">
+      <h2 class="text-3xl lg:text-4xl font-semibold text-gray-900 mb-6">Join us this Sunday</h2>
+      <p class="text-gray-600 mb-10 leading-relaxed text-lg">
+        Bible Study meets every Sunday at 9:30 AM at Lake Ozark Christian Church. No sign-up needed — just come through the doors.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a
+          href="https://www.google.com/maps/dir//Lake+Ozark+Christian+Church,+1560+Bagnell+Dam+Blvd,+Lake+Ozark,+MO+65049"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center px-8 py-4 bg-brand hover:bg-brand-dark text-white font-medium rounded-lg transition-colors text-lg"
+        >
+          Get Directions
+        </a>
+        <a
+          href="mailto:office@lakeozarkdisciples.org"
+          class="inline-flex items-center justify-center px-8 py-4 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition-colors text-lg"
+        >
+          Email Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</Layout>
