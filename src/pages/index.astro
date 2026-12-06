@@ -26,12 +26,12 @@ const bannerLink = "/blog/4";
 const bannerLinkText = "Learn more →";
 
 const welcomeImage = {
-  url: "https://usercontent.donorkit.io/clients/LOCC/7767E813-185B-48B7-A7C8-A5C919258FEA%20(1).jpeg",
+  url: "https://usercontent.donork.it/clients/LOCC/7767E813-185B-48B7-A7C8-A5C919258FEA%20(1).jpeg",
   alt: "Church Sanctuary"
 };
 
 // After-school program image for preloading
-const afterSchoolImage = "https://usercontent.donorkit.io/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg";
+const afterSchoolImage = "https://usercontent.donork.it/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg";
 
 // Get recent blog posts for featured section
 const postsGlob = import.meta.glob('../blogs/*.md', { eager: true });
@@ -92,7 +92,7 @@ function formatDate(dateStr: string): string {
     <div class="max-w-3xl">
       {isLocal ? (
         <>
-          <p class="text-sm font-semibold text-white/80 uppercase tracking-wider mb-5">Sunday Worship · 8:30 AM & 10:30 AM</p>
+          <p class="text-sm font-semibold text-white/80 uppercase tracking-wider mb-5">Sunday Worship · 8:30 AM (May–Sep) & 10:30 AM</p>
           <h1 class="text-5xl md:text-7xl font-semibold text-white mb-6 leading-[1.05] tracking-tight">
             Lake Ozark Christian Church
           </h1>
@@ -175,7 +175,7 @@ function formatDate(dateStr: string): string {
                 </svg>
               </div>
               <div>
-                <p class="font-medium text-gray-900">Sunday Worship at 8:30 AM & 10:30 AM</p>
+                <p class="font-medium text-gray-900">Sunday Worship at 8:30 AM <span class="text-sm font-normal text-gray-500">(May–Sep)</span> & 10:30 AM</p>
                 <p class="text-sm text-gray-500">About an hour · Casual dress welcome</p>
               </div>
             </div>
@@ -356,7 +356,7 @@ function formatDate(dateStr: string): string {
         <!-- Image on LEFT -->
         <div class="relative">
           <img 
-            src="https://usercontent.donorkit.io/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg"
+            src="https://usercontent.donork.it/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg"
             alt="Children participating in after-school activities"
             class="w-full h-[500px] object-cover rounded-lg"
             loading="lazy"

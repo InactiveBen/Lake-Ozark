@@ -294,7 +294,7 @@ import Layout from '../../layouts/Layout.astro';
       if (showSeriesIcon) {
         try {
           // Use proxy for series icon to handle CORS
-          const iconUrl = `/api/thumbnail-proxy?url=${encodeURIComponent('https://usercontent.donorkit.io/clients/LOCC/New Project (1).png')}`;
+          const iconUrl = `/api/thumbnail-proxy?url=${encodeURIComponent('https://usercontent.donork.it/clients/LOCC/New Project (1).png')}`;
           seriesIcon = await loadImageFromUrl(iconUrl);
         } catch (error) {
           console.warn('Failed to load series icon:', error);

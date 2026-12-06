@@ -315,9 +315,9 @@ export function generateThumbnail(video, options = {}) {
     if (is2026OrLater) {
       // Array of 2026 series background images
       const seriesBackgrounds = [
-        'https://usercontent.donorkit.io/clients/LOCC/69CA977C-2462-4E2A-B067-A2FCD5D87A3F.jpeg',
-        'https://usercontent.donorkit.io/clients/LOCC/7767E813-185B-48B7-A7C8-A5C919258FEA%20(1).jpeg',
-        'https://usercontent.donorkit.io/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg'
+        'https://usercontent.donork.it/clients/LOCC/69CA977C-2462-4E2A-B067-A2FCD5D87A3F.jpeg',
+        'https://usercontent.donork.it/clients/LOCC/7767E813-185B-48B7-A7C8-A5C919258FEA%20(1).jpeg',
+        'https://usercontent.donork.it/clients/LOCC/8F240771-48E1-4868-9BC6-6AB8256F433F.jpeg'
       ];
       
       // Use video ID to consistently select an image (hash-based selection)
@@ -344,7 +344,7 @@ export function generateThumbnail(video, options = {}) {
     if (is2026OrLater) {
       seriesIcon = new Image();
       seriesIcon.crossOrigin = 'anonymous';
-      seriesIcon.src = `/api/thumbnail-proxy?url=${encodeURIComponent('https://usercontent.donorkit.io/clients/LOCC/New Project (1).png')}`;
+      seriesIcon.src = `/api/thumbnail-proxy?url=${encodeURIComponent('https://usercontent.donork.it/clients/LOCC/New Project (1).png')}`;
     }
     
     backgroundImg.onload = function() {

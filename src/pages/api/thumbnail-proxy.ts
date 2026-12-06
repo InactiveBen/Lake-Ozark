@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ url, request }) => {
 
     // Validate that the URL is from an allowed domain
     const allowedDomains = [
-      'usercontent.donorkit.io',
+      'usercontent.donork.it',
       'cdn.lakeozarkdisciples.org',
       'img.youtube.com'
     ];
