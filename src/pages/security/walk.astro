@@ -1,0 +1,769 @@
+---
+import SecurityLayout from '../../layouts/SecurityLayout.astro';
+
+const doorItems = [
+  { num: "D-01", label: "Door 1 — AA",                           note: "Verify locked & secured" },
+  { num: "D-02", label: "Door 2 — Far Right",                    note: "Verify locked & secured" },
+  { num: "D-03", label: "Center Door",                           note: "Verify locked & secured" },
+  { num: "D-04", label: "Building Extension — Far End Door",     note: "Verify locked & secured" },
+  { num: "D-05", label: "Storage Room 1 — Chapel",               note: "Verify locked & secured" },
+  { num: "D-06", label: "Storage Room 2 — Chapel / MODOT",       note: "Verify locked & secured" },
+  { num: "D-07", label: "Main Entrance",                         note: "Verify locked & secured" },
+  { num: "D-08", label: "Kitchen Entrance",                      note: "Verify locked & secured" },
+  { num: "D-09", label: "Gym Entrance",                          note: "Verify locked & secured" },
+];
+
+const buildingRooms = [
+  { num: "B-01", label: "Main Sanctuary",      note: "Clear · Lights off · Secured",          code: "4821" },
+  { num: "B-02", label: "Chapel",              note: "Clear · Lights off · Secured",          code: "7392" },
+  { num: "B-03", label: "Narthex — North",     note: "Clear · Lights off",                   code: "1546" },
+  { num: "B-04", label: "Narthex — South",     note: "Clear · Lights off",                   code: "2873" },
+  { num: "B-05", label: "Multi Purpose Room",  note: "Clear · Lights off · Secured",          code: "9034" },
+  { num: "B-06", label: "Choir Room",          note: "Clear · Lights off · Secured",          code: "6417" },
+  { num: "B-07", label: "Sound Booth",         note: "Equipment off · Secured",               code: "3851" },
+  { num: "B-08", label: "Kids Room A",         note: "Clear · Lights off · Secured",          code: "7023" },
+  { num: "B-09", label: "Kids Room B",         note: "Clear · Lights off · Secured",          code: "5698" },
+  { num: "B-10", label: "Classroom A",         note: "Clear · Lights off · Secured",          code: "2140" },
+  { num: "B-11", label: "Classroom B",         note: "Clear · Lights off · Secured",          code: "8365" },
+  { num: "B-12", label: "Classroom C",         note: "Clear · Lights off · Secured",          code: "4927" },
+  { num: "B-13", label: "Classroom D",         note: "Clear · Lights off · Secured",          code: "6103" },
+  { num: "B-14", label: "Classroom E",         note: "Clear · Lights off · Secured",          code: "7849" },
+  { num: "B-15", label: "Food Bank Room",      note: "Clear · Lights off · Secured",          code: "3562" },
+  { num: "B-16", label: "Kitchen",             note: "Appliances off · Lights off · Secured", code: "9281" },
+  { num: "B-17", label: "Sound Room — Gym",    note: "Equipment off · Secured",               code: "1734" },
+  { num: "B-18", label: "Gym",                 note: "Clear · Lights off · Secured",          code: "5096" },
+];
+
+const chapelItems = [
+  { num: "C-01", label: "Area Clear of People",             note: "No unauthorized individuals present" },
+  { num: "C-02", label: "No Visible Damage or Vandalism",   note: "Seating, structure, and surfaces intact" },
+  { num: "C-03", label: "Area Clean — No Trash or Debris",  note: "Walkways and seating area clear" },
+  { num: "C-04", label: "Lighting Functional",              note: "All outdoor lights operational" },
+];
+
+const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length;
+---
+
+<SecurityLayout title="Facility Safety Inspection">
+<style>
+  :root {
+    --navy:   #0f172a;
+    --navy2:  #1e293b;
+    --navy3:  #334155;
+    --bg:     #f1f5f9;
+    --card:   #ffffff;
+    --border: #e2e8f0;
+    --blue:   #2563eb;
+    --blue-lt:#eff6ff;
+    --green:  #059669;
+    --green-lt:#ecfdf5;
+    --amber:  #d97706;
+    --amber-lt:#fffbeb;
+    --red:    #dc2626;
+    --txt:    #1e293b;
+    --mid:    #475569;
+    --lite:   #94a3b8;
+    --mono:   'Courier New', Courier, monospace;
+  }
+  html, body { background: var(--bg); font-family: 'Albert Sans', system-ui, sans-serif; color: var(--txt); -webkit-font-smoothing: antialiased; }
+
+  /* ── ITEMS ─────────────────────────────── */
+  .item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px; min-height: 58px;
+    background: var(--card);
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:not(.verified):active { background: #f8fafc; cursor: pointer; }
+
+  .item-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.18s;
+  }
+  .item-dot svg { opacity: 0; transition: opacity 0.15s; }
+  .item.done .item-dot { background: var(--green); border-color: var(--green); }
+  .item.done .item-dot svg { opacity: 1; }
+
+  .item-lock {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #bfdbfe; background: var(--blue-lt);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.18s;
+  }
+  .item.done .item-lock { background: var(--green); border-color: var(--green); }
+  .item.done .item-lock .ico-lock  { display: none; }
+  .item.done .item-lock .ico-check { display: block; }
+  .item-lock .ico-check { display: none; }
+
+  .item-id {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--lite); flex-shrink: 0; width: 34px; letter-spacing: 0.02em;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .item-name { font-size: 13px; font-weight: 600; color: var(--txt); display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-note { font-size: 10px; color: var(--mid); display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.done .item-name { color: var(--lite); text-decoration: line-through; text-decoration-color: var(--border); }
+  .item.done .item-note { color: var(--border); }
+
+  .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; min-width: 72px; }
+  .item-ts { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--green); display: none; }
+  .item.done .item-ts { display: block; }
+  .item-undo { font-size: 10px; font-weight: 600; color: var(--lite); background: none; border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; cursor: pointer; display: none; }
+  .item.done .item-undo { display: block; }
+
+  .verify-btn {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 11px; border-radius: 5px; border: none; cursor: pointer;
+    background: var(--blue); color: white;
+    transition: background 0.1s; white-space: nowrap;
+  }
+  .verify-btn:active { background: #1d4ed8; }
+  .item.done .verify-btn { display: none; }
+
+  /* ── SECTION HEADERS ────────────────────── */
+  .sec-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px 8px;
+    background: var(--bg);
+    border-bottom: 2px solid var(--card);
+  }
+  .sec-left { display: flex; align-items: center; gap: 8px; }
+  .sec-num {
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 3px; color: white; letter-spacing: 0.05em;
+  }
+  .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--txt); }
+  .sec-sub   { font-size: 10px; color: var(--mid); margin-top: 1px; }
+  .sec-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; background: var(--border); color: var(--mid);
+    font-variant-numeric: tabular-nums;
+  }
+  .sec-badge.complete { background: #d1fae5; color: var(--green); }
+
+  .sec-card { background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  /* ── PROGRESS BAR ───────────────────────── */
+  #prog-bar { transition: width 0.3s ease; }
+
+  /* ── MODAL ──────────────────────────────── */
+  #code-modal {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-end;
+    background: rgba(15,23,42,0.65);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #code-modal.open { opacity: 1; pointer-events: all; }
+  #modal-sheet {
+    background: var(--card); border-radius: 16px 16px 0 0;
+    padding: 16px 20px 36px; width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.25s cubic-bezier(0.32,0.72,0,1);
+  }
+  #code-modal.open #modal-sheet { transform: translateY(0); }
+
+  .pin-box {
+    width: 58px; height: 64px; border-radius: 8px;
+    border: 2px solid var(--border); background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700; color: var(--txt);
+    transition: border-color 0.12s;
+  }
+  .pin-box.active { border-color: var(--blue); background: var(--blue-lt); }
+  .pin-box.filled { border-color: #93c5fd; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60%  { transform: translateX(-5px); }
+    40%,80%  { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.3s ease; }
+
+  #camera-view { display: none; }
+  #camera-view.active { display: block; }
+  #pin-view.hidden { display: none; }
+
+  .scan-guide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .scan-box { width: 170px; height: 170px; border: 2.5px solid rgba(37,99,235,0.85); border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); position: relative; overflow: hidden; }
+  .scan-line { position: absolute; width: 100%; height: 2px; background: linear-gradient(90deg,transparent,#3b82f6,transparent); animation: scan 1.8s linear infinite; }
+  @keyframes scan { 0% { top: 8%; } 100% { top: 92%; } }
+
+  /* ── SKIP BANNER ────────────────────────── */
+  #skip-banner { display: none; background: var(--amber-lt); border-bottom: 1px solid #fde68a; padding: 7px 16px; font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 0.04em; text-align: center; }
+
+  /* ── SUBMIT BAR ─────────────────────────── */
+  #submit-bar {
+    position: sticky; bottom: 0; z-index: 10;
+    background: var(--card); border-top: 1px solid var(--border);
+    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  }
+  #submit-btn {
+    flex: 1; padding: 13px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--border); color: var(--lite);
+    transition: all 0.2s; pointer-events: none;
+  }
+  #submit-btn.ready { background: var(--green); color: white; pointer-events: all; }
+  #submit-btn.ready:active { background: #047857; }
+  #submit-count { font-size: 11px; font-weight: 700; color: var(--mid); flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Submitted state */
+  #submitted-banner { display: none; background: var(--green); padding: 20px; text-align: center; }
+</style>
+
+<div class="min-h-screen" style="background:var(--bg); padding-bottom: 72px;">
+
+  <!-- ── NAV BAR ──────────────────────────────────────────── -->
+  <div class="sticky top-0 z-20" style="background:var(--navy);">
+
+    <!-- Skip mode banner (shown via JS) -->
+    <div id="skip-banner">⚠ MANUAL OVERRIDE — VERIFICATION BYPASSED</div>
+
+    <!-- Top bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px;">
+      <div>
+        <p style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:#475569;text-transform:uppercase;margin-bottom:3px;">Lake Ozark Christian Church</p>
+        <p style="font-size:16px;font-weight:800;color:white;letter-spacing:0.01em;line-height:1.1;">Facility Safety Inspection</p>
+      </div>
+      <div style="text-align:right;">
+        <p id="hdr-time" style="font-size:17px;font-weight:800;color:white;font-family:var(--mono);letter-spacing:0.04em;"></p>
+        <p id="hdr-date" style="font-size:9px;color:#475569;margin-top:2px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;"></p>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div style="height:3px;background:var(--navy3);">
+      <div id="prog-bar" style="height:100%;width:0%;background:var(--blue);border-radius:0 2px 2px 0;"></div>
+    </div>
+
+    <!-- Stats strip -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);">
+      <div style="padding:7px 8px;text-align:center;border-right:1px solid var(--navy3);">
+        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Round</p>
+        <p id="stat-round" style="font-size:13px;font-weight:800;color:white;font-family:var(--mono);">--</p>
+      </div>
+      <div style="padding:7px 8px;text-align:center;border-right:1px solid var(--navy3);">
+        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Cleared</p>
+        <p id="stat-cleared" style="font-size:13px;font-weight:800;color:#34d399;font-family:var(--mono);">0</p>
+      </div>
+      <div style="padding:7px 8px;text-align:center;border-right:1px solid var(--navy3);">
+        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Remain</p>
+        <p id="stat-remain" style="font-size:13px;font-weight:800;color:#fbbf24;font-family:var(--mono);">{GRAND_TOTAL}</p>
+      </div>
+      <div style="padding:7px 8px;text-align:center;">
+        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Started</p>
+        <p id="stat-start" style="font-size:11px;font-weight:800;color:white;font-family:var(--mono);">--:--</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INSPECTION META CARD ─────────────────────────────── -->
+  <div style="background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div>
+        <p id="round-label" style="font-size:11px;font-weight:800;color:var(--blue);letter-spacing:0.06em;text-transform:uppercase;"></p>
+        <p id="slot-label" style="font-size:12px;font-weight:600;color:var(--mid);margin-top:1px;"></p>
+      </div>
+      <span id="status-pill" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#dbeafe;color:var(--blue);">IN PROGRESS</span>
+    </div>
+
+    <!-- Inspector field -->
+    <div style="display:flex;align-items:center;gap:8px;">
+      <label style="font-size:10px;font-weight:700;color:var(--lite);text-transform:uppercase;letter-spacing:0.08em;flex-shrink:0;">Inspector</label>
+      <input id="inspector-input" type="text" placeholder="Enter name or badge ID"
+        style="flex:1;font-size:12px;font-weight:600;color:var(--txt);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;outline:none;font-family:'Albert Sans',system-ui,sans-serif;"
+      />
+    </div>
+  </div>
+
+  <!-- ── HOURLY ROUNDS STRIP ──────────────────────────────── -->
+  <div style="background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;">
+    <p style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Today's Inspection Rounds</p>
+    <div id="rounds-strip" style="display:flex;gap:5px;align-items:flex-end;overflow-x:auto;padding-bottom:2px;"></div>
+  </div>
+
+  <!-- ── SECTION 1: DOORS ───────────────────────────────── -->
+  <div class="sec-hdr" style="margin-top:16px;">
+    <div class="sec-left">
+      <span class="sec-num" style="background:var(--blue);">01</span>
+      <div>
+        <p class="sec-title">Perimeter Doors</p>
+        <p class="sec-sub">Verify all entry points locked &amp; secured</p>
+      </div>
+    </div>
+    <span id="doors-badge" class="sec-badge">0/{doorItems.length}</span>
+  </div>
+  <div class="sec-card" id="doors-section">
+    {doorItems.map((item) => (
+      <div class="item" data-section="doors">
+        <div class="item-dot">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="item-id">{item.num}</span>
+        <div class="item-body">
+          <span class="item-name">{item.label}</span>
+          <span class="item-note">{item.note}</span>
+        </div>
+        <div class="item-right">
+          <span class="item-ts"></span>
+          <button class="item-undo">Undo</button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- ── SECTION 2: BUILDING WALK ──────────────────────── -->
+  <div class="sec-hdr" style="margin-top:16px;">
+    <div class="sec-left">
+      <span class="sec-num" style="background:#7c3aed;">02</span>
+      <div>
+        <p class="sec-title">Building Interior</p>
+        <p class="sec-sub">Code verification required at each checkpoint</p>
+      </div>
+    </div>
+    <span id="building-badge" class="sec-badge">0/{buildingRooms.length}</span>
+  </div>
+  <div class="sec-card" id="building-section">
+    {buildingRooms.map((item) => (
+      <div class="item verified" data-section="building" data-code={item.code} data-label={item.label} data-num={item.num}>
+        <div class="item-lock">
+          <svg class="ico-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <svg class="ico-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="item-id">{item.num}</span>
+        <div class="item-body">
+          <span class="item-name">{item.label}</span>
+          <span class="item-note">{item.note}</span>
+        </div>
+        <div class="item-right">
+          <button class="verify-btn">Verify</button>
+          <span class="item-ts"></span>
+          <button class="item-undo">Undo</button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- ── SECTION 3: OUTDOOR CHAPEL ─────────────────────── -->
+  <div class="sec-hdr" style="margin-top:16px;">
+    <div class="sec-left">
+      <span class="sec-num" style="background:#0891b2;">03</span>
+      <div>
+        <p class="sec-title">Outdoor Chapel</p>
+        <p class="sec-sub">Exterior grounds inspection</p>
+      </div>
+    </div>
+    <span id="chapel-badge" class="sec-badge">0/{chapelItems.length}</span>
+  </div>
+  <div class="sec-card" id="chapel-section">
+    {chapelItems.map((item) => (
+      <div class="item" data-section="chapel">
+        <div class="item-dot">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="item-id">{item.num}</span>
+        <div class="item-body">
+          <span class="item-name">{item.label}</span>
+          <span class="item-note">{item.note}</span>
+        </div>
+        <div class="item-right">
+          <span class="item-ts"></span>
+          <button class="item-undo">Undo</button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Spacer -->
+  <div style="height:24px;"></div>
+
+</div>
+
+<!-- ── SUBMIT BAR (sticky bottom) ───────────────────────── -->
+<div id="submit-bar">
+  <span id="submit-count" style="font-size:11px;font-weight:700;color:var(--mid);">0 / {GRAND_TOTAL} cleared</span>
+  <button id="submit-btn">Submit Inspection Report</button>
+</div>
+
+<!-- ── SUBMITTED BANNER ──────────────────────────────────── -->
+<div id="submitted-banner">
+  <svg style="width:40px;height:40px;margin:0 auto 8px;display:block;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+  <p style="font-size:16px;font-weight:800;color:white;margin-bottom:4px;">Inspection Submitted</p>
+  <p id="submit-ts" style="font-size:12px;color:rgba(255,255,255,0.75);"></p>
+  <button id="new-round-btn" style="margin-top:14px;padding:10px 24px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:white;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:0.05em;">
+    START NEXT ROUND
+  </button>
+</div>
+
+<!-- ── CODE VERIFICATION MODAL ──────────────────────────── -->
+<div id="code-modal">
+  <div id="modal-sheet">
+    <div style="width:32px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+      <div>
+        <p id="modal-num" style="font-size:9px;font-weight:800;letter-spacing:0.1em;color:var(--blue);text-transform:uppercase;margin-bottom:2px;"></p>
+        <h2 id="modal-label" style="font-size:16px;font-weight:800;color:var(--txt);"></h2>
+      </div>
+      <button id="modal-close" style="width:30px;height:30px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <p style="font-size:12px;color:var(--mid);margin-bottom:14px;">Enter or scan the 4-digit code posted in this room.</p>
+
+    <!-- PIN view -->
+    <div id="pin-view">
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:6px;">
+        <div class="pin-box" id="pin-0"></div>
+        <div class="pin-box" id="pin-1"></div>
+        <div class="pin-box" id="pin-2"></div>
+        <div class="pin-box" id="pin-3"></div>
+      </div>
+      <input id="code-input" type="tel" inputmode="numeric" maxlength="4" autocomplete="off"
+        style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" />
+      <p id="code-error" style="font-size:11px;font-weight:700;color:var(--red);text-align:center;min-height:16px;margin-top:8px;display:none;">
+        Incorrect code — try again
+      </p>
+      <p style="font-size:10px;color:var(--lite);text-align:center;margin-top:4px;">Zebra scanner ready · or tap button below</p>
+      <button id="scan-btn" style="width:100%;margin-top:12px;padding:13px;background:var(--blue-lt);border:2px solid #bfdbfe;border-radius:8px;font-size:13px;font-weight:800;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:0.03em;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        Scan QR Code
+      </button>
+    </div>
+
+    <!-- Camera view -->
+    <div id="camera-view">
+      <p style="font-size:12px;color:var(--mid);margin-bottom:10px;">Point camera at the QR label in this room.</p>
+      <div style="position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3;">
+        <video id="qr-video" style="width:100%;height:100%;object-fit:cover;" autoplay muted playsinline></video>
+        <canvas id="qr-canvas" style="display:none;"></canvas>
+        <div class="scan-guide"><div class="scan-box"><div class="scan-line"></div></div></div>
+      </div>
+      <button id="cancel-scan" style="width:100%;margin-top:10px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;color:var(--mid);cursor:pointer;">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── CONFIG ────────────────────────────────────────────────
+  const SECTION_TOTALS: Record<string,number> = { doors: 9, building: 18, chapel: 4 };
+  const GRAND_TOTAL = 31;
+
+  // ── STATE ─────────────────────────────────────────────────
+  let currentItem: HTMLElement | null = null;
+  let currentCode = '';
+  let tourStarted = false;
+  let cameraStream: MediaStream | null = null;
+  let cameraRAF: number | null = null;
+  let submitted = false;
+
+  // ── CLOCK ─────────────────────────────────────────────────
+  const hdrTime = document.getElementById('hdr-time')!;
+  const hdrDate = document.getElementById('hdr-date')!;
+  function fmt24(d: Date) { return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
+  function fmtAMPM(d: Date) { return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'}); }
+  hdrDate.textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+  hdrTime.textContent = fmt24(new Date());
+  setInterval(() => { hdrTime.textContent = fmt24(new Date()); }, 1000);
+
+  // ── ROUND / SLOT ──────────────────────────────────────────
+  function buildRoundInfo() {
+    const h = new Date().getHours();
+    const toAmPm = (hr: number) => {
+      const suffix = hr >= 12 ? 'PM' : 'AM';
+      const h12 = hr % 12 || 12;
+      return `${h12}:00 ${suffix}`;
+    };
+    const roundNum = h + 1;
+    document.getElementById('stat-round')!.textContent = `R${String(roundNum).padStart(2,'0')}`;
+    document.getElementById('round-label')!.textContent = `Round ${roundNum} of 24`;
+    document.getElementById('slot-label')!.textContent = `${toAmPm(h)} – ${toAmPm(h+1)} Inspection Window`;
+
+    // Rounds strip
+    const strip = document.getElementById('rounds-strip')!;
+    strip.innerHTML = '';
+    const start = Math.max(0, h - 5);
+    const end   = Math.min(23, h + 2);
+    for (let i = start; i <= end; i++) {
+      const isCurrent = i === h;
+      const isPast    = i < h;
+      const dot = document.createElement('div');
+      dot.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;`;
+      const circle = document.createElement('div');
+      circle.style.cssText = `width:${isCurrent?14:10}px;height:${isCurrent?14:10}px;border-radius:50%;flex-shrink:0;` +
+        (isCurrent ? 'background:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.25);' :
+         isPast    ? 'background:#059669;' :
+                    'background:#e2e8f0;');
+      const lbl = document.createElement('p');
+      lbl.textContent = `${i%12||12}${i<12?'a':'p'}`;
+      lbl.style.cssText = `font-size:9px;font-weight:${isCurrent?800:600};color:${isCurrent?'#2563eb':isPast?'#059669':'#94a3b8'};font-family:'Courier New',monospace;`;
+      dot.appendChild(circle);
+      dot.appendChild(lbl);
+      strip.appendChild(dot);
+    }
+  }
+  buildRoundInfo();
+
+  // ── INSPECTOR ─────────────────────────────────────────────
+  const inspInput = document.getElementById('inspector-input') as HTMLInputElement;
+  const savedInspector = sessionStorage.getItem('locc_inspector') || '';
+  if (savedInspector) inspInput.value = savedInspector;
+  inspInput.addEventListener('input', () => { sessionStorage.setItem('locc_inspector',inspInput.value); });
+
+  // ── PROGRESS ──────────────────────────────────────────────
+  function updateProgress() {
+    let grand = 0;
+    for (const [sec, total] of Object.entries(SECTION_TOTALS)) {
+      const done = document.querySelectorAll(`[data-section="${sec}"].done`).length;
+      grand += done;
+      const badge = document.getElementById(`${sec}-badge`)!;
+      badge.textContent = `${done}/${total}`;
+      badge.className = `sec-badge${done===total?' complete':''}`;
+    }
+    const pct = (grand / GRAND_TOTAL) * 100;
+    const bar = document.getElementById('prog-bar')!;
+    bar.style.width = pct + '%';
+    bar.style.background = grand === GRAND_TOTAL ? '#059669' : '#2563eb';
+
+    document.getElementById('stat-cleared')!.textContent = String(grand);
+    document.getElementById('stat-remain')!.textContent  = String(GRAND_TOTAL - grand);
+    document.getElementById('submit-count')!.textContent = `${grand} / ${GRAND_TOTAL} cleared`;
+
+    const submitBtn = document.getElementById('submit-btn')!;
+    if (grand === GRAND_TOTAL) {
+      submitBtn.classList.add('ready');
+      document.getElementById('status-pill')!.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#d1fae5;color:#059669;';
+      document.getElementById('status-pill')!.textContent = '✓ COMPLETE';
+    } else {
+      submitBtn.classList.remove('ready');
+    }
+  }
+
+  // ── TAP-TO-CLEAR (doors + chapel) ─────────────────────────
+  document.querySelectorAll<HTMLElement>('.item:not(.verified)').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (submitted) return;
+      const t = e.target as HTMLElement;
+      if (t.classList.contains('item-undo')) {
+        item.classList.remove('done');
+        item.querySelector<HTMLElement>('.item-ts')!.textContent = '';
+        updateProgress(); return;
+      }
+      if (!item.classList.contains('done')) {
+        if (!tourStarted) { tourStarted = true; document.getElementById('stat-start')!.textContent = fmt24(new Date()); }
+        item.classList.add('done');
+        item.querySelector<HTMLElement>('.item-ts')!.textContent = fmt24(new Date());
+        if (navigator.vibrate) navigator.vibrate(35);
+        updateProgress();
+      }
+    });
+  });
+
+  // ── SKIP MODE ─────────────────────────────────────────────
+  const skipMode = new URLSearchParams(window.location.search).has('skip');
+  if (skipMode) {
+    document.getElementById('skip-banner')!.style.display = 'block';
+    document.querySelectorAll<HTMLElement>('.item.verified').forEach(item => {
+      item.classList.remove('verified');
+      const lock = item.querySelector<HTMLElement>('.item-lock')!;
+      lock.outerHTML = `<div class="item-dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>`;
+      item.querySelector<HTMLElement>('.verify-btn')!.style.display = 'none';
+      item.addEventListener('click', (e) => {
+        if (submitted) return;
+        const t = e.target as HTMLElement;
+        if (t.classList.contains('item-undo')) { item.classList.remove('done'); item.querySelector<HTMLElement>('.item-ts')!.textContent = ''; updateProgress(); return; }
+        if (!item.classList.contains('done')) {
+          if (!tourStarted) { tourStarted = true; document.getElementById('stat-start')!.textContent = fmt24(new Date()); }
+          item.classList.add('done');
+          item.querySelector<HTMLElement>('.item-ts')!.textContent = fmt24(new Date());
+          if (navigator.vibrate) navigator.vibrate(35);
+          updateProgress();
+        }
+      });
+    });
+  }
+
+  // ── VERIFY BUTTONS ────────────────────────────────────────
+  document.querySelectorAll<HTMLButtonElement>('.verify-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (submitted) return;
+      const item = btn.closest<HTMLElement>('.item')!;
+      if (item.classList.contains('done')) return;
+      currentItem = item;
+      currentCode = item.dataset.code!;
+      openModal(item.dataset.label!, item.dataset.num!);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.item-undo').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = btn.closest<HTMLElement>('.item')!;
+      item.classList.remove('done');
+      item.querySelector<HTMLElement>('.item-ts')!.textContent = '';
+      updateProgress();
+    });
+  });
+
+  // ── MODAL ─────────────────────────────────────────────────
+  const modal     = document.getElementById('code-modal')!;
+  const pinView   = document.getElementById('pin-view')!;
+  const camView   = document.getElementById('camera-view')!;
+  const codeInput = document.getElementById('code-input') as HTMLInputElement;
+  const codeErr   = document.getElementById('code-error')!;
+
+  function openModal(label: string, num: string) {
+    document.getElementById('modal-label')!.textContent = label;
+    document.getElementById('modal-num')!.textContent   = num;
+    clearPIN(); showPINView();
+    modal.classList.add('open');
+    setTimeout(() => codeInput.focus(), 300);
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    stopCamera(); currentItem = null; currentCode = '';
+    clearPIN(); codeErr.style.display = 'none';
+  }
+  document.getElementById('modal-close')!.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  // ── PIN ───────────────────────────────────────────────────
+  const pinBoxes = [0,1,2,3].map(i => document.getElementById(`pin-${i}`)!);
+  function clearPIN() { codeInput.value=''; renderPIN(''); }
+  function renderPIN(val: string) {
+    pinBoxes.forEach((b,i) => {
+      b.textContent = val[i] ? '•' : '';
+      b.className = 'pin-box' + (i < val.length ? ' filled' : i === val.length ? ' active' : '');
+    });
+  }
+  codeInput.addEventListener('input', () => {
+    const val = codeInput.value.replace(/\D/g,'').slice(0,4);
+    codeInput.value = val; renderPIN(val); codeErr.style.display = 'none';
+    if (val.length === 4) setTimeout(() => validateCode(val), 80);
+  });
+  codeInput.addEventListener('keydown', (e) => {
+    if (e.key==='Enter' && codeInput.value.length >= 4) validateCode(codeInput.value.slice(0,4));
+  });
+
+  function validateCode(entered: string) {
+    if (entered === currentCode) {
+      const target = currentItem;
+      closeModal();
+      if (target) {
+        if (!tourStarted) { tourStarted=true; document.getElementById('stat-start')!.textContent=fmt24(new Date()); }
+        target.classList.add('done');
+        target.querySelector<HTMLElement>('.item-ts')!.textContent = fmt24(new Date());
+        if (navigator.vibrate) navigator.vibrate([30,20,60]);
+        updateProgress();
+      }
+    } else {
+      codeErr.style.display = 'block';
+      pinBoxes.forEach(b => { b.style.borderColor='#fca5a5'; b.style.background='#fef2f2'; });
+      pinView.classList.add('shake');
+      setTimeout(() => { pinView.classList.remove('shake'); pinBoxes.forEach(b => { b.style.borderColor=''; b.style.background=''; }); }, 350);
+      clearPIN(); setTimeout(() => codeInput.focus(), 50);
+    }
+  }
+
+  // ── CAMERA ───────────────────────────────────────────────
+  function showPINView() { pinView.classList.remove('hidden'); camView.classList.remove('active'); }
+
+  async function startCamera() {
+    try {
+      pinView.classList.add('hidden'); camView.classList.add('active');
+      const video = document.getElementById('qr-video') as HTMLVideoElement;
+      const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}} });
+      video.srcObject = cameraStream; await video.play();
+
+      const handleQR = (data: string) => {
+        if (!/^\d{4}$/.test(data)) return false;
+        stopCamera(); showPINView();
+        codeInput.value = data; renderPIN(data); validateCode(data);
+        return true;
+      };
+
+      if ('BarcodeDetector' in window) {
+        const bd = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
+        const loop = async () => {
+          if (!cameraStream) return;
+          try { const r = await bd.detect(video); if (r.length && handleQR(r[0].rawValue.trim())) return; } catch {}
+          cameraRAF = requestAnimationFrame(loop);
+        };
+        cameraRAF = requestAnimationFrame(loop);
+      } else {
+        const jsQR = await loadJsQR();
+        const loop = () => {
+          if (!cameraStream || video.readyState < 2) { cameraRAF = requestAnimationFrame(loop); return; }
+          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+          ctx.drawImage(video,0,0);
+          const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+          const r = jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+          if (r && handleQR(r.data.trim())) return;
+          cameraRAF = requestAnimationFrame(loop);
+        };
+        cameraRAF = requestAnimationFrame(loop);
+      }
+    } catch { showPINView(); alert('Camera access denied. Enter code manually or use Zebra scanner.'); }
+  }
+
+  function stopCamera() {
+    if (cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+    if (cameraRAF)    { cancelAnimationFrame(cameraRAF); cameraRAF=null; }
+  }
+
+  async function loadJsQR(): Promise<any> {
+    if ((window as any).jsQR) return (window as any).jsQR;
+    return new Promise((res,rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+      s.onload = () => res((window as any).jsQR); s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  document.getElementById('scan-btn')!.addEventListener('click', startCamera);
+  document.getElementById('cancel-scan')!.addEventListener('click', () => { stopCamera(); showPINView(); });
+
+  // ── SUBMIT ────────────────────────────────────────────────
+  document.getElementById('submit-btn')!.addEventListener('click', () => {
+    if (submitted) return;
+    const inspector = inspInput.value.trim() || 'Unknown';
+    const ts = fmtAMPM(new Date());
+    if (!confirm(`Submit inspection report?\n\nInspector: ${inspector}\nTime: ${ts}\n31/31 items cleared`)) return;
+    submitted = true;
+    document.getElementById('submit-bar')!.style.display = 'none';
+    const banner = document.getElementById('submitted-banner')!;
+    banner.style.display = 'block';
+    document.getElementById('submit-ts')!.textContent = `Inspector: ${inspector} · Submitted ${ts}`;
+    if (navigator.vibrate) navigator.vibrate([50,30,50,30,100]);
+  });
+
+  document.getElementById('new-round-btn')!.addEventListener('click', () => {
+    if (!confirm('Start a new inspection round? This will clear all current progress.')) return;
+    submitted = false; tourStarted = false;
+    document.getElementById('submitted-banner')!.style.display = 'none';
+    document.getElementById('submit-bar')!.style.display = 'flex';
+    document.querySelectorAll<HTMLElement>('.item.done').forEach(item => {
+      item.classList.remove('done');
+      item.querySelector<HTMLElement>('.item-ts')!.textContent = '';
+    });
+    document.getElementById('stat-start')!.textContent = '--:--';
+    document.getElementById('status-pill')!.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#dbeafe;color:#2563eb;';
+    document.getElementById('status-pill')!.textContent = 'IN PROGRESS';
+    buildRoundInfo(); updateProgress();
+  });
+</script>
+
+</SecurityLayout>

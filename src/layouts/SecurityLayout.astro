@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+
+const FAVICON_URL = "https://usercontent.donork.it/clients/LOCC/cropped-LOCC-shortcut.png";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={FAVICON_URL} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Albert Sans', system-ui, sans-serif; background: #f3f4f6; color: #111827; }
+      :root { --brand: #9e1e3e; --brand-dark: #841834; }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
