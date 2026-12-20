@@ -64,31 +64,32 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 <SecurityLayout title="Facility Safety Inspection">
 <style>
   :root {
-    --navy:    #0f172a;
-    --navy2:   #1e293b;
-    --navy3:   #334155;
-    --bg:      #f1f5f9;
-    --card:    #ffffff;
-    --border:  #e2e8f0;
-    --blue:    #2563eb;
-    --blue-lt: #eff6ff;
-    --green:   #059669;
-    --green-lt:#ecfdf5;
-    --amber:   #d97706;
-    --amber-lt:#fffbeb;
-    --orange:  #ea580c;
-    --orange-lt:#fff7ed;
-    --red:     #dc2626;
-    --txt:     #1e293b;
-    --mid:     #475569;
-    --lite:    #94a3b8;
+    --bg:      #0d1117;
+    --surface: #161b22;
+    --surface2:#1c2128;
+    --border:  #21262d;
+    --border2: #30363d;
+    --blue:    #0ea5e9;
+    --blue-lt: rgba(14,165,233,0.12);
+    --blue-mid:rgba(14,165,233,0.25);
+    --green:   #22c55e;
+    --green-lt:rgba(34,197,94,0.12);
+    --amber:   #f59e0b;
+    --amber-lt:rgba(245,158,11,0.12);
+    --orange:  #f97316;
+    --orange-lt:rgba(249,115,22,0.12);
+    --red:     #ef4444;
+    --red-lt:  rgba(239,68,68,0.12);
+    --txt:     #e6edf3;
+    --mid:     #8b949e;
+    --lite:    #484f58;
     --mono:    'Courier New', Courier, monospace;
   }
 
   html, body {
     background: var(--bg);
-    font-family: 'Albert Sans', system-ui, sans-serif;
     color: var(--txt);
+    font-family: 'Albert Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -97,52 +98,54 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   /* ── INSPECTOR GATE ─────────────────────────── */
   #inspector-gate {
     position: fixed; inset: 0; z-index: 200;
-    background: var(--navy);
+    background: var(--bg);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     padding: 40px 24px; text-align: center;
+    border-top: 3px solid var(--blue);
   }
   #inspector-gate.hidden { display: none; }
   #gate-name-input {
     width: 100%; max-width: 380px;
-    font-size: 20px; font-weight: 600;
-    color: var(--txt); background: var(--card);
-    border: 2px solid var(--border); border-radius: 10px;
-    padding: 14px 18px; outline: none; margin-top: 24px;
+    font-size: 18px; font-weight: 500;
+    color: var(--txt); background: var(--surface);
+    border: 1px solid var(--border2); border-radius: 8px;
+    padding: 14px 18px; outline: none; margin-top: 28px;
     font-family: 'Albert Sans', system-ui, sans-serif;
+    transition: border-color 0.15s;
   }
   #gate-name-input:focus { border-color: var(--blue); }
   #gate-submit-btn {
-    width: 100%; max-width: 380px; height: 54px;
-    margin-top: 16px; background: var(--green); color: white;
-    font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
-    text-transform: uppercase; border: none; border-radius: 10px;
-    cursor: pointer; transition: background 0.1s;
-    opacity: 0.4; pointer-events: none;
+    width: 100%; max-width: 380px; height: 52px;
+    margin-top: 12px; background: var(--blue); color: white;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; border: none; border-radius: 8px;
+    cursor: pointer; transition: background 0.15s, opacity 0.15s;
+    opacity: 0.3; pointer-events: none;
   }
   #gate-submit-btn.ready { opacity: 1; pointer-events: all; }
-  #gate-submit-btn.ready:active { background: #047857; }
+  #gate-submit-btn.ready:active { background: #0284c7; }
 
   /* ── ITEMS ─────────────────────────────────── */
-  .item-wrap { display: block; border-bottom: 1px solid #f1f5f9; }
+  .item-wrap { display: block; border-bottom: 1px solid var(--border); }
   .item-wrap:last-child { border-bottom: none; }
 
   .item {
     display: flex; align-items: center; gap: 14px;
-    padding: 14px 20px; min-height: 72px;
-    background: var(--card);
+    padding: 13px 20px; min-height: 68px;
+    background: var(--surface);
     transition: background 0.1s;
     -webkit-tap-highlight-color: transparent;
     cursor: pointer;
-    border-left: 4px solid transparent;
+    border-left: 3px solid transparent;
   }
-  .item:not(.done):active { background: #f8fafc; }
-  .item.flagged { border-left-color: var(--orange); background: #fffcfa; }
-  .item.flagged:not(.done):active { background: #fff3ec; }
+  .item:not(.done):active { background: var(--surface2); }
+  .item.flagged { border-left-color: var(--orange); background: rgba(249,115,22,0.05); }
+  .item.flagged:not(.done):active { background: rgba(249,115,22,0.09); }
 
   .item-dot {
-    width: 28px; height: 28px; border-radius: 50%;
-    border: 2px solid var(--border);
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; transition: all 0.18s;
   }
@@ -151,8 +154,8 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   .item.done .item-dot svg { opacity: 1; }
 
   .item-lock {
-    width: 28px; height: 28px; border-radius: 50%;
-    border: 2px solid #bfdbfe; background: var(--blue-lt);
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid rgba(14,165,233,0.4); background: var(--blue-lt);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; transition: all 0.18s;
   }
@@ -162,150 +165,130 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   .item-lock .ico-check { display: none; }
 
   .item-id {
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    color: var(--lite); flex-shrink: 0; width: 38px; letter-spacing: 0.02em;
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    color: var(--lite); flex-shrink: 0; width: 36px; letter-spacing: 0.04em;
   }
   .item-body { flex: 1; min-width: 0; }
-  .item-name { font-size: 15px; font-weight: 600; color: var(--txt); display: block; line-height: 1.3; }
-  .item-note { font-size: 12px; color: var(--mid); display: block; margin-top: 2px; }
-  .item.done .item-name { color: var(--lite); text-decoration: line-through; text-decoration-color: var(--border); }
-  .item.done .item-note { color: var(--border); }
+  .item-name { font-size: 14px; font-weight: 600; color: var(--txt); display: block; line-height: 1.3; }
+  .item-note { font-size: 11px; color: var(--mid); display: block; margin-top: 2px; }
+  .item.done .item-name { color: var(--lite); text-decoration: line-through; text-decoration-color: var(--border2); }
+  .item.done .item-note { color: var(--lite); }
 
   .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; min-width: 80px; }
-  .item-ts { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--green); display: none; white-space: nowrap; }
+  .item-ts { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--green); display: none; white-space: nowrap; }
   .item.done .item-ts { display: block; }
-  .item-undo { font-size: 11px; font-weight: 600; color: var(--lite); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 5px 12px; cursor: pointer; display: none; white-space: nowrap; }
+  .item-undo { font-size: 11px; font-weight: 600; color: var(--mid); background: none; border: 1px solid var(--border2); border-radius: 5px; padding: 4px 10px; cursor: pointer; display: none; white-space: nowrap; transition: border-color 0.1s; }
   .item.done .item-undo { display: block; }
+  .item-undo:active { border-color: var(--mid); }
 
   .item-actions { display: flex; align-items: center; gap: 6px; }
   .item.done .item-actions { display: none; }
 
   .flag-btn {
-    width: 36px; height: 36px; border-radius: 7px;
-    border: 1px solid var(--border); background: var(--bg);
+    width: 34px; height: 34px; border-radius: 6px;
+    border: 1px solid var(--border2); background: none;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     color: var(--lite); padding: 0; transition: all 0.15s;
     -webkit-tap-highlight-color: transparent; flex-shrink: 0;
   }
-  .flag-btn:active { background: var(--orange-lt); color: var(--orange); border-color: #fed7aa; }
-  .item.flagged .flag-btn { color: var(--orange); background: var(--orange-lt); border-color: #fed7aa; }
+  .flag-btn:active { background: var(--orange-lt); color: var(--orange); border-color: rgba(249,115,22,0.4); }
+  .item.flagged .flag-btn { color: var(--orange); background: var(--orange-lt); border-color: rgba(249,115,22,0.4); }
 
   .verify-btn {
-    font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 9px 16px; border-radius: 7px; border: none;
-    background: var(--blue); color: white; white-space: nowrap;
-    pointer-events: none;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 7px 14px; border-radius: 6px; border: 1px solid rgba(14,165,233,0.4);
+    background: var(--blue-lt); color: var(--blue); white-space: nowrap; pointer-events: none;
   }
 
   /* ── FLAG NOTE ──────────────────────────────── */
   .flag-note-wrap {
     overflow: hidden; max-height: 0;
     transition: max-height 0.22s ease;
-    background: var(--card);
-    padding: 0 20px 0 76px;
+    background: var(--surface);
+    padding: 0 20px 0 73px;
   }
   .flag-note-wrap.open { max-height: 80px; }
   .flag-note-textarea {
-    width: 100%; font-size: 14px;
+    width: 100%; font-size: 13px;
     font-family: 'Albert Sans', system-ui, sans-serif;
-    color: var(--txt); background: var(--bg);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 12px; resize: none; outline: none;
+    color: var(--txt); background: var(--surface2);
+    border: 1px solid var(--border2); border-radius: 6px;
+    padding: 7px 12px; resize: none; outline: none;
     display: block; margin-bottom: 10px;
   }
   .flag-note-textarea:focus { border-color: var(--orange); }
 
   /* ── SECTION SHELL ──────────────────────────── */
   .sec-shell {
-    background: var(--card);
-    border: 1px solid var(--border); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden;
   }
   .sec-hdr {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 20px 12px; background: var(--card);
+    padding: 12px 20px 10px; background: var(--surface2);
     border-bottom: 1px solid var(--border);
   }
   .sec-left { display: flex; align-items: center; gap: 10px; }
-  .sec-num { font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; color: white; letter-spacing: 0.05em; }
-  .sec-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--txt); }
-  .sec-sub   { font-size: 11px; color: var(--mid); margin-top: 2px; }
-  .sec-badge { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--border); color: var(--mid); font-variant-numeric: tabular-nums; }
-  .sec-badge.complete { background: #d1fae5; color: var(--green); }
+  .sec-num { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 4px; color: white; letter-spacing: 0.06em; }
+  .sec-title { font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--txt); }
+  .sec-sub   { font-size: 11px; color: var(--mid); margin-top: 1px; }
+  .sec-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--border2); color: var(--mid); font-variant-numeric: tabular-nums; }
+  .sec-badge.complete { background: var(--green-lt); color: var(--green); }
 
   /* ── SECTION TABS ───────────────────────────── */
   #tab-row { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   #tab-row::-webkit-scrollbar { display: none; }
   .tab-btn {
-    flex: none; min-width: 72px; padding: 10px 12px;
+    flex: none; min-width: 72px; padding: 9px 12px;
     border: none; background: none; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
-    border-bottom: 3px solid transparent; transition: border-color 0.15s;
+    border-bottom: 2px solid transparent; transition: border-color 0.15s, background 0.1s;
     -webkit-tap-highlight-color: transparent;
   }
-  .tab-btn:active { background: rgba(255,255,255,0.05); }
-  .tab-btn.active { border-bottom-color: #3b82f6; }
-  .tab-btn.done-tab { border-bottom-color: #059669; }
-  .tab-name { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase; }
-  .tab-btn.active .tab-name { color: #93c5fd; }
-  .tab-btn.done-tab .tab-name { color: #34d399; }
-  .tab-count { font-size: 10px; font-weight: 700; color: #475569; font-family: var(--mono); }
-  .tab-btn.active .tab-count { color: #93c5fd; }
-  .tab-btn.done-tab .tab-count { color: #34d399; }
+  .tab-btn:active { background: rgba(255,255,255,0.03); }
+  .tab-btn.active { border-bottom-color: var(--blue); }
+  .tab-btn.done-tab { border-bottom-color: var(--green); }
+  .tab-name { font-size: 10px; font-weight: 700; color: var(--lite); letter-spacing: 0.06em; text-transform: uppercase; }
+  .tab-btn.active .tab-name { color: var(--blue); }
+  .tab-btn.done-tab .tab-name { color: var(--green); }
+  .tab-count { font-size: 10px; font-weight: 600; color: var(--lite); font-family: var(--mono); margin-top: 1px; }
+  .tab-btn.active .tab-count { color: var(--blue); }
+  .tab-btn.done-tab .tab-count { color: var(--green); }
 
-  /* ── PROGRESS BAR ───────────────────────────── */
-  #prog-bar { transition: width 0.3s ease; }
-
-  /* ── EMERGENCY STRIP ────────────────────────── */
-  .emerg-strip {
-    display: flex; gap: 8px;
-    margin-top: 14px; padding-top: 14px;
-    border-top: 1px solid var(--border);
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; flex-wrap: nowrap;
-  }
-  .emerg-strip::-webkit-scrollbar { display: none; }
-  .emerg-btn {
-    display: flex; align-items: center; gap: 6px;
-    padding: 0 14px; height: 40px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
-    white-space: nowrap; text-decoration: none; flex-shrink: 0;
-    transition: opacity 0.15s; -webkit-tap-highlight-color: transparent;
-    font-family: 'Albert Sans', system-ui, sans-serif;
-  }
-  .emerg-btn:active { opacity: 0.75; }
-  .emerg-btn.red   { background: var(--red);   color: white; }
-  .emerg-btn.slate { background: var(--navy2); color: #93c5fd; }
-  .emerg-btn.amber { background: var(--amber-lt); color: var(--amber); border: 1px solid #fde68a; }
+  /* ── SKIP BANNER ────────────────────────────── */
+  #skip-banner { display: none; background: var(--amber-lt); border-bottom: 1px solid rgba(245,158,11,0.3); padding: 8px 20px; font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 0.05em; text-align: center; }
 
   /* ── MODAL ──────────────────────────────────── */
   #code-modal {
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(15,23,42,0.72);
+    background: rgba(0,0,0,0.75);
     opacity: 0; pointer-events: none;
     transition: opacity 0.2s; padding: 24px;
+    backdrop-filter: blur(4px);
   }
   #code-modal.open { opacity: 1; pointer-events: all; }
   #modal-sheet {
-    background: var(--card); border-radius: 18px;
-    padding: 28px 32px 32px; width: 100%; max-width: 440px;
-    transform: scale(0.94) translateY(12px);
-    transition: transform 0.22s cubic-bezier(0.32,0.72,0,1);
-    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    background: var(--surface); border-radius: 12px;
+    padding: 24px 28px 28px; width: 100%; max-width: 420px;
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.2s cubic-bezier(0.32,0.72,0,1);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    border: 1px solid var(--border2);
   }
   #code-modal.open #modal-sheet { transform: scale(1) translateY(0); }
 
   .pin-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
   .pin-box {
-    width: 76px; height: 84px; border-radius: 10px;
-    border: 2px solid var(--border); background: var(--bg);
+    width: 72px; height: 80px; border-radius: 8px;
+    border: 1px solid var(--border2); background: var(--surface2);
     display: flex; align-items: center; justify-content: center;
-    font-size: 32px; font-weight: 700; color: var(--txt);
+    font-size: 30px; font-weight: 700; color: var(--txt);
     transition: border-color 0.12s, background 0.12s;
   }
   .pin-box.active { border-color: var(--blue); background: var(--blue-lt); }
-  .pin-box.filled { border-color: #93c5fd; }
+  .pin-box.filled { border-color: rgba(14,165,233,0.5); }
 
   @keyframes shake {
     0%,100% { transform: translateX(0); }
@@ -319,25 +302,48 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   #pin-view.hidden { display: none; }
 
   .scan-guide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-  .scan-box { width: 190px; height: 190px; border: 2.5px solid rgba(37,99,235,0.85); border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); position: relative; overflow: hidden; }
-  .scan-line { position: absolute; width: 100%; height: 2px; background: linear-gradient(90deg,transparent,#3b82f6,transparent); animation: scan 1.8s linear infinite; }
+  .scan-box { width: 180px; height: 180px; border: 2px solid rgba(14,165,233,0.8); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.6); position: relative; overflow: hidden; }
+  .scan-line { position: absolute; width: 100%; height: 2px; background: linear-gradient(90deg,transparent,var(--blue),transparent); animation: scan 1.8s linear infinite; }
   @keyframes scan { 0% { top: 8%; } 100% { top: 92%; } }
 
-  /* ── SKIP BANNER ────────────────────────────── */
-  #skip-banner { display: none; background: var(--amber-lt); border-bottom: 1px solid #fde68a; padding: 9px 20px; font-size: 12px; font-weight: 700; color: var(--amber); letter-spacing: 0.04em; text-align: center; }
+  /* ── EMERGENCY STRIP ────────────────────────── */
+  .emerg-strip {
+    display: flex; gap: 8px;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; flex-wrap: nowrap;
+  }
+  .emerg-strip::-webkit-scrollbar { display: none; }
+  .emerg-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 14px; height: 38px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    white-space: nowrap; text-decoration: none; flex-shrink: 0;
+    transition: opacity 0.15s; -webkit-tap-highlight-color: transparent;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+  }
+  .emerg-btn:active { opacity: 0.7; }
+  .emerg-btn.red   { background: var(--red-lt); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .emerg-btn.slate { background: var(--surface2); color: var(--blue); border: 1px solid var(--border2); }
+  .emerg-btn.amber { background: var(--amber-lt); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
 
   /* ── SUBMIT BAR ─────────────────────────────── */
-  #submit-bar { position: sticky; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--border); padding: 14px 20px; }
+  #submit-bar {
+    position: sticky; bottom: 0; z-index: 10;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 14px 20px;
+  }
   .submit-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
   #submit-btn {
-    flex: 1; padding: 15px; border-radius: 10px; border: none; cursor: pointer;
-    font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    background: var(--border); color: var(--lite);
+    flex: 1; padding: 14px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--border2); color: var(--lite);
     transition: all 0.2s; pointer-events: none;
   }
   #submit-btn.ready { background: var(--green); color: white; pointer-events: all; }
-  #submit-btn.ready:active { background: #047857; }
-  #submit-count { font-size: 12px; font-weight: 700; color: var(--mid); flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #submit-btn.ready:active { background: #16a34a; }
+  #submit-count { font-size: 11px; font-weight: 600; color: var(--mid); flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--mono); }
 
   /* ── SUBMITTED VIEW ─────────────────────────── */
   #submitted-view { display: none; }
@@ -345,71 +351,97 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 
 <!-- ── INSPECTOR GATE ──────────────────────────────────────────── -->
 <div id="inspector-gate">
-  <p style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:#475569;text-transform:uppercase;margin-bottom:8px;">Lake Ozark Christian Church</p>
-  <p style="font-size:28px;font-weight:800;color:white;line-height:1.1;margin-bottom:4px;">Security Patrol</p>
-  <p style="font-size:14px;color:#64748b;">Enter your name to begin the inspection.</p>
+  <div style="width:56px;height:56px;border-radius:12px;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  </div>
+  <p style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--lite);text-transform:uppercase;margin-bottom:6px;">Lake Ozark Christian Church</p>
+  <p style="font-size:26px;font-weight:700;color:var(--txt);line-height:1.1;">Facility Safety Inspection</p>
+  <p style="font-size:13px;color:var(--mid);margin-top:8px;">Enter your name to begin this inspection round.</p>
   <input id="gate-name-input" type="text" placeholder="Inspector name or badge ID" autocomplete="name" />
   <button id="gate-submit-btn">Begin Patrol</button>
-  <p style="font-size:11px;color:#334155;margin-top:16px;">Your name will be recorded on the inspection report.</p>
+  <p style="font-size:11px;color:var(--lite);margin-top:14px;">Your name will be recorded on the inspection report.</p>
 </div>
 
 <div style="background:var(--bg); min-height:100vh; padding-bottom:88px;">
 
   <!-- ── STICKY NAV ──────────────────────────────────────────── -->
-  <div id="nav-bar" style="position:sticky;top:0;z-index:20;background:var(--navy);">
+  <div id="nav-bar" style="position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 1px 20px rgba(0,0,0,0.5);">
 
     <div id="skip-banner">⚠ MANUAL OVERRIDE — VERIFICATION BYPASSED</div>
 
-    <div class="cx" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px 10px;">
-      <div>
-        <p style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:#475569;text-transform:uppercase;margin-bottom:3px;">Lake Ozark Christian Church</p>
-        <p style="font-size:17px;font-weight:800;color:white;letter-spacing:0.01em;line-height:1.1;">Facility Safety Inspection</p>
+    <!-- Identity + clock -->
+    <div class="cx" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px 10px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:38px;height:38px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p style="font-size:9px;font-weight:600;letter-spacing:0.14em;color:var(--lite);text-transform:uppercase;margin-bottom:2px;">Lake Ozark Christian Church</p>
+          <p style="font-size:16px;font-weight:700;color:var(--txt);letter-spacing:0.01em;line-height:1.15;">Facility Safety Inspection</p>
+        </div>
       </div>
-      <div style="text-align:right;">
-        <p id="hdr-time" style="font-size:19px;font-weight:800;color:white;font-family:var(--mono);letter-spacing:0.04em;"></p>
-        <p id="hdr-date" style="font-size:9px;color:#475569;margin-top:2px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;"></p>
-      </div>
-    </div>
-
-    <div style="height:3px;background:var(--navy3);">
-      <div id="prog-bar" style="height:100%;width:0%;background:var(--blue);border-radius:0 2px 2px 0;"></div>
-    </div>
-
-    <div class="cx" style="display:grid;grid-template-columns:repeat(4,1fr);">
-      <div style="padding:8px 10px;text-align:center;border-right:1px solid var(--navy3);">
-        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Round</p>
-        <p id="stat-round" style="font-size:14px;font-weight:800;color:white;font-family:var(--mono);">--</p>
-      </div>
-      <div style="padding:8px 10px;text-align:center;border-right:1px solid var(--navy3);">
-        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Cleared</p>
-        <p id="stat-cleared" style="font-size:14px;font-weight:800;color:#34d399;font-family:var(--mono);">0</p>
-      </div>
-      <div style="padding:8px 10px;text-align:center;border-right:1px solid var(--navy3);">
-        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Remain</p>
-        <p id="stat-remain" style="font-size:14px;font-weight:800;color:#fbbf24;font-family:var(--mono);">{GRAND_TOTAL}</p>
-      </div>
-      <div style="padding:8px 10px;text-align:center;">
-        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Elapsed</p>
-        <p id="stat-start" style="font-size:12px;font-weight:800;color:white;font-family:var(--mono);">--:--</p>
+      <div style="text-align:right;flex-shrink:0;margin-left:12px;">
+        <p id="hdr-time" style="font-size:20px;font-weight:700;color:var(--txt);font-family:var(--mono);letter-spacing:0.02em;line-height:1;"></p>
+        <p id="hdr-date" style="font-size:9px;color:var(--lite);margin-top:4px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;"></p>
       </div>
     </div>
 
-    <!-- Section tabs — 5 slots, scrollable -->
-    <div id="tab-row" style="background:var(--navy2);border-top:1px solid var(--navy3);">
+    <!-- Progress bar -->
+    <div class="cx" style="padding:10px 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:9px;font-weight:600;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;">Progress</span>
+        <span id="prog-label" style="font-size:10px;font-weight:700;color:var(--mid);font-family:var(--mono);">0 / {GRAND_TOTAL}</span>
+      </div>
+      <div style="height:4px;background:var(--border2);border-radius:999px;overflow:hidden;">
+        <div id="prog-bar" style="height:100%;width:0%;background:var(--blue);border-radius:999px;transition:width 0.3s ease;"></div>
+      </div>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="cx" style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);">
+      <div style="padding:9px 12px;border-right:1px solid var(--border);">
+        <p id="stat-round" style="font-size:17px;font-weight:700;color:var(--txt);font-family:var(--mono);line-height:1;">--</p>
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.08em;color:var(--lite);text-transform:uppercase;margin-top:3px;">Round</p>
+      </div>
+      <div style="padding:9px 12px;border-right:1px solid var(--border);">
+        <p id="stat-cleared" style="font-size:17px;font-weight:700;color:var(--green);font-family:var(--mono);line-height:1;">0</p>
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.08em;color:var(--lite);text-transform:uppercase;margin-top:3px;">Cleared</p>
+      </div>
+      <div style="padding:9px 12px;border-right:1px solid var(--border);">
+        <p id="stat-remain" style="font-size:17px;font-weight:700;color:var(--amber);font-family:var(--mono);line-height:1;">{GRAND_TOTAL}</p>
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.08em;color:var(--lite);text-transform:uppercase;margin-top:3px;">Remain</p>
+      </div>
+      <div style="padding:9px 12px;">
+        <p id="stat-start" style="font-size:15px;font-weight:700;color:var(--txt);font-family:var(--mono);line-height:1;">--:--</p>
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.08em;color:var(--lite);text-transform:uppercase;margin-top:3px;">Elapsed</p>
+      </div>
+    </div>
+
+    <!-- Inspector bar -->
+    <div class="cx" style="display:flex;align-items:center;justify-content:space-between;padding:7px 20px;border-top:1px solid var(--border);background:var(--surface);">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--lite)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="hdr-inspector" style="font-size:12px;font-weight:600;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not signed in</span>
+      </div>
+      <span id="status-pill" style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:var(--blue-lt);color:var(--blue);flex-shrink:0;margin-left:10px;border:1px solid rgba(14,165,233,0.2);">IN PROGRESS</span>
+    </div>
+
+    <!-- Section tabs -->
+    <div id="tab-row" style="background:var(--surface);border-top:1px solid var(--border);">
       <div class="cx" style="display:flex;min-width:max-content;">
-        <button class="tab-btn active" id="tab-doors" onclick="jumpTo('doors-anchor')" style="border-right:1px solid var(--navy3);">
+        <button class="tab-btn active" id="tab-doors" onclick="jumpTo('doors-anchor')" style="border-right:1px solid var(--border);">
           <span class="tab-name">Doors</span>
           <span class="tab-count" id="tab-doors-count">0/{doorItems.length}</span>
         </button>
-        <button class="tab-btn" id="tab-building" onclick="jumpTo('building-anchor')" style="border-right:1px solid var(--navy3);">
+        <button class="tab-btn" id="tab-building" onclick="jumpTo('building-anchor')" style="border-right:1px solid var(--border);">
           <span class="tab-name">Building</span>
           <span class="tab-count" id="tab-building-count">0/{buildingRooms.length}</span>
         </button>
-        <button class="tab-btn" id="tab-safety" onclick="jumpTo('safety-anchor')" style="border-right:1px solid var(--navy3);">
+        <button class="tab-btn" id="tab-safety" onclick="jumpTo('safety-anchor')" style="border-right:1px solid var(--border);">
           <span class="tab-name">Safety</span>
           <span class="tab-count" id="tab-safety-count">0/{safetyItems.length}</span>
         </button>
-        <button class="tab-btn" id="tab-chapel" onclick="jumpTo('chapel-anchor')" style="border-right:1px solid var(--navy3);">
+        <button class="tab-btn" id="tab-chapel" onclick="jumpTo('chapel-anchor')" style="border-right:1px solid var(--border);">
           <span class="tab-name">Chapel</span>
           <span class="tab-count" id="tab-chapel-count">0/{chapelItems.length}</span>
         </button>
@@ -423,58 +455,55 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 
   <!-- ── META CARD ────────────────────────────────────────────── -->
   <div class="cx" style="padding:16px 20px 0;">
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.05);padding:16px 20px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;">
-        <div>
-          <label style="display:block;font-size:10px;font-weight:700;color:var(--lite);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Inspector</label>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <!-- Inspector + round info -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border);">
+        <div style="padding:14px 16px;border-right:1px solid var(--border);">
+          <label style="display:block;font-size:9px;font-weight:600;color:var(--lite);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Inspector</label>
           <input id="inspector-input" type="text" placeholder="Name or badge ID"
-            style="width:100%;font-size:16px;font-weight:600;color:var(--txt);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;outline:none;font-family:'Albert Sans',system-ui,sans-serif;"
+            style="width:100%;font-size:16px;font-weight:500;color:var(--txt);background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:8px 10px;outline:none;font-family:'Albert Sans',system-ui,sans-serif;transition:border-color 0.15s;"
           />
         </div>
-        <div style="display:flex;flex-direction:column;justify-content:center;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <p id="round-label" style="font-size:12px;font-weight:800;color:var(--blue);letter-spacing:0.06em;text-transform:uppercase;"></p>
-              <p id="slot-label" style="font-size:12px;font-weight:600;color:var(--mid);margin-top:2px;"></p>
-            </div>
-            <span id="status-pill" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#dbeafe;color:var(--blue);flex-shrink:0;">IN PROGRESS</span>
-          </div>
+        <div style="padding:14px 16px;display:flex;flex-direction:column;justify-content:center;">
+          <p id="round-label" style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:0.06em;text-transform:uppercase;"></p>
+          <p id="slot-label" style="font-size:12px;font-weight:500;color:var(--mid);margin-top:3px;"></p>
         </div>
       </div>
 
       <!-- Rounds strip -->
-      <div>
-        <p style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Today's Rounds</p>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Today's Inspection Rounds</p>
         <div id="rounds-strip" style="display:flex;gap:7px;align-items:flex-end;overflow-x:auto;padding-bottom:2px;"></div>
+        <p id="rounds-today" style="font-size:11px;font-weight:500;color:var(--mid);margin-top:8px;">— rounds completed today</p>
       </div>
 
-      <!-- Completed rounds counter -->
-      <p id="rounds-today" style="font-size:11px;font-weight:600;color:var(--mid);margin-top:8px;">— rounds completed today</p>
-
       <!-- Emergency contacts -->
-      <div class="emerg-strip">
-        <a href="tel:911" class="emerg-btn red">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-          911 Emergency
-        </a>
-        <a href="tel:5733462243" class="emerg-btn slate">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-          Non-Emergency
-        </a>
-        <a href="tel:5731234567" class="emerg-btn amber">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-          Facilities
-        </a>
+      <div style="padding:12px 16px;">
+        <p style="font-size:9px;font-weight:600;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Quick Contact</p>
+        <div class="emerg-strip" style="margin-top:0;padding-top:0;border-top:none;">
+          <a href="tel:911" class="emerg-btn red">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+            911 Emergency
+          </a>
+          <a href="tel:5733462243" class="emerg-btn slate">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+            Non-Emergency
+          </a>
+          <a href="tel:5731234567" class="emerg-btn amber">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+            Facilities
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ── SECTION 1: PERIMETER DOORS ──────────────────────────── -->
-  <div class="cx" style="padding:20px 20px 0;" id="doors-anchor">
+  <div class="cx" style="padding:16px 20px 0;" id="doors-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
-          <span class="sec-num" style="background:var(--blue);">01</span>
+          <span class="sec-num" style="background:var(--blue);color:var(--bg);">01</span>
           <div>
             <p class="sec-title">Perimeter Doors</p>
             <p class="sec-sub">Tap each door to confirm locked &amp; secured</p>
@@ -486,7 +515,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
         <div class="item-wrap">
           <div class="item" data-section="doors">
             <div class="item-dot">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
             <span class="item-id">{item.num}</span>
             <div class="item-body">
@@ -496,7 +525,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
             <div class="item-right">
               <div class="item-actions">
                 <button class="flag-btn" title="Flag issue">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                 </button>
               </div>
               <span class="item-ts"></span>
@@ -512,7 +541,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   </div>
 
   <!-- ── SECTION 2: BUILDING INTERIOR ────────────────────────── -->
-  <div class="cx" style="padding:16px 20px 0;" id="building-anchor">
+  <div class="cx" style="padding:12px 20px 0;" id="building-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
@@ -528,8 +557,8 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
         <div class="item-wrap">
           <div class="item" data-section="building" data-code={item.code} data-label={item.label} data-num={item.num}>
             <div class="item-lock">
-              <svg class="ico-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-              <svg class="ico-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg class="ico-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <svg class="ico-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
             <span class="item-id">{item.num}</span>
             <div class="item-body">
@@ -539,7 +568,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
             <div class="item-right">
               <div class="item-actions">
                 <button class="flag-btn" title="Flag issue">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                 </button>
                 <div class="verify-btn">Verify</div>
               </div>
@@ -556,7 +585,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   </div>
 
   <!-- ── SECTION 3: SAFETY EQUIPMENT ─────────────────────────── -->
-  <div class="cx" style="padding:16px 20px 0;" id="safety-anchor">
+  <div class="cx" style="padding:12px 20px 0;" id="safety-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
@@ -572,7 +601,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
         <div class="item-wrap">
           <div class="item" data-section="safety">
             <div class="item-dot">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
             <span class="item-id">{item.num}</span>
             <div class="item-body">
@@ -582,7 +611,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
             <div class="item-right">
               <div class="item-actions">
                 <button class="flag-btn" title="Flag issue">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                 </button>
               </div>
               <span class="item-ts"></span>
@@ -598,7 +627,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   </div>
 
   <!-- ── SECTION 4: OUTDOOR CHAPEL ───────────────────────────── -->
-  <div class="cx" style="padding:16px 20px 0;" id="chapel-anchor">
+  <div class="cx" style="padding:12px 20px 0;" id="chapel-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
@@ -614,7 +643,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
         <div class="item-wrap">
           <div class="item" data-section="chapel">
             <div class="item-dot">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
             <span class="item-id">{item.num}</span>
             <div class="item-body">
@@ -624,7 +653,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
             <div class="item-right">
               <div class="item-actions">
                 <button class="flag-btn" title="Flag issue">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                 </button>
               </div>
               <span class="item-ts"></span>
@@ -640,7 +669,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   </div>
 
   <!-- ── SECTION 5: PARKING & EXTERIOR ───────────────────────── -->
-  <div class="cx" style="padding:16px 20px 0;" id="parking-anchor">
+  <div class="cx" style="padding:12px 20px 0;" id="parking-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
@@ -656,7 +685,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
         <div class="item-wrap">
           <div class="item" data-section="parking">
             <div class="item-dot">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
             <span class="item-id">{item.num}</span>
             <div class="item-body">
@@ -666,7 +695,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
             <div class="item-right">
               <div class="item-actions">
                 <button class="flag-btn" title="Flag issue">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                 </button>
               </div>
               <span class="item-ts"></span>
@@ -693,16 +722,19 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 </div>
 
 <!-- ── SUBMITTED VIEW ───────────────────────────────────────── -->
-<div id="submitted-view" style="position:fixed;inset:0;z-index:50;background:var(--green);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto;">
-  <svg style="width:56px;height:56px;margin-bottom:16px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M5 13l4 4L19 7"/></svg>
-  <p style="font-size:24px;font-weight:800;color:white;margin-bottom:8px;">Inspection Submitted</p>
-  <p id="submit-ts" style="font-size:14px;color:rgba(255,255,255,0.8);max-width:360px;line-height:1.5;"></p>
-  <p id="submit-duration" style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;"></p>
-  <div id="submit-flags" style="display:none;margin-top:12px;background:rgba(0,0,0,0.15);border-radius:10px;padding:12px 16px;max-width:400px;width:100%;text-align:left;">
-    <p style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.6);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Flagged Items</p>
-    <div id="submit-flags-list" style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.6;"></div>
+<div id="submitted-view" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto;border-top:3px solid var(--green);">
+  <div style="width:56px;height:56px;border-radius:12px;background:var(--green-lt);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:20px;flex-shrink:0;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
   </div>
-  <button id="new-round-btn" style="margin-top:28px;padding:14px 32px;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);border-radius:10px;color:white;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;flex-shrink:0;">
+  <p style="font-size:9px;font-weight:600;letter-spacing:0.14em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Inspection Complete</p>
+  <p style="font-size:24px;font-weight:700;color:var(--txt);margin-bottom:8px;">Report Submitted</p>
+  <p id="submit-ts" style="font-size:13px;color:var(--mid);max-width:360px;line-height:1.6;"></p>
+  <p id="submit-duration" style="font-size:12px;color:var(--lite);margin-top:4px;font-family:var(--mono);display:none;"></p>
+  <div id="submit-flags" style="display:none;margin-top:16px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;max-width:400px;width:100%;text-align:left;">
+    <p style="font-size:9px;font-weight:700;color:var(--lite);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Flagged Items</p>
+    <div id="submit-flags-list" style="font-size:13px;color:var(--mid);line-height:1.7;"></div>
+  </div>
+  <button id="new-round-btn" style="margin-top:28px;padding:13px 28px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;letter-spacing:0.05em;text-transform:uppercase;flex-shrink:0;transition:border-color 0.15s;">
     Start Next Round
   </button>
 </div>
@@ -712,14 +744,14 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   <div id="modal-sheet">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
       <div>
-        <p id="modal-num" style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:var(--blue);text-transform:uppercase;margin-bottom:3px;font-family:var(--mono);"></p>
-        <h2 id="modal-label" style="font-size:19px;font-weight:800;color:var(--txt);"></h2>
+        <p id="modal-num" style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:var(--blue);text-transform:uppercase;margin-bottom:3px;font-family:var(--mono);"></p>
+        <h2 id="modal-label" style="font-size:18px;font-weight:700;color:var(--txt);"></h2>
       </div>
-      <button id="modal-close" style="width:36px;height:36px;border-radius:50%;background:var(--bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      <button id="modal-close" style="width:32px;height:32px;border-radius:6px;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--mid)" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <p style="font-size:13px;color:var(--mid);margin-bottom:20px;">Enter or scan the 4-digit code on the label in this room.</p>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:20px;">Enter or scan the 4-digit code on the label in this room.</p>
     <div id="pin-view">
       <div class="pin-row">
         <div class="pin-box" id="pin-0"></div>
@@ -729,31 +761,29 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
       </div>
       <input id="code-input" type="tel" inputmode="numeric" maxlength="4" autocomplete="off"
         style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" />
-      <p id="code-error" style="font-size:12px;font-weight:700;color:var(--red);text-align:center;min-height:18px;margin-top:10px;display:none;">Incorrect code — try again</p>
+      <p id="code-error" style="font-size:12px;font-weight:600;color:var(--red);text-align:center;min-height:18px;margin-top:10px;display:none;">Incorrect code — try again</p>
       <p style="font-size:11px;color:var(--lite);text-align:center;margin-top:6px;">Tap boxes to bring up keyboard · or scan below</p>
-      <button id="scan-btn" style="width:100%;margin-top:14px;padding:14px;background:var(--blue-lt);border:2px solid #bfdbfe;border-radius:10px;font-size:14px;font-weight:800;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:0.03em;">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+      <button id="scan-btn" style="width:100%;margin-top:14px;padding:13px;background:var(--blue-lt);border:1px solid rgba(14,165,233,0.3);border-radius:8px;font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:0.03em;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
         Scan QR Code
       </button>
     </div>
     <div id="camera-view">
-      <p style="font-size:13px;color:var(--mid);margin-bottom:12px;">Point camera at the QR label in this room.</p>
-      <div style="position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;">
+      <p style="font-size:12px;color:var(--mid);margin-bottom:12px;">Point camera at the QR label in this room.</p>
+      <div style="position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:4/3;">
         <video id="qr-video" style="width:100%;height:100%;object-fit:cover;" autoplay muted playsinline></video>
         <canvas id="qr-canvas" style="display:none;"></canvas>
         <div class="scan-guide"><div class="scan-box"><div class="scan-line"></div></div></div>
       </div>
-      <button id="cancel-scan" style="width:100%;margin-top:12px;padding:13px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--mid);cursor:pointer;">Cancel</button>
+      <button id="cancel-scan" style="width:100%;margin-top:10px;padding:12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-weight:600;color:var(--mid);cursor:pointer;">Cancel</button>
     </div>
   </div>
 </div>
 
 <script>
-  // ── CONFIG ───────────────────────────────────────────────────
   const SECTION_TOTALS: Record<string,number> = { doors:9, building:18, safety:6, chapel:4, parking:5 };
   const GRAND_TOTAL = 42;
 
-  // ── STATE ────────────────────────────────────────────────────
   let currentItem: HTMLElement | null = null;
   let currentCode = '';
   let tourStarted = false;
@@ -763,7 +793,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
   let cameraRAF: number | null = null;
   let submitted = false;
 
-  // ── ROUNDS COUNTER (localStorage, date-keyed) ────────────────
+  // ── ROUNDS COUNTER ───────────────────────────────────────────
   function getRoundsKey(): string {
     const d = new Date();
     return `locc_rounds_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -801,13 +831,13 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     for (let i = start; i <= end; i++) {
       const isCurrent = i===h, isPast = i<h;
       const dot = document.createElement('div');
-      dot.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;`;
+      dot.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;';
       const circle = document.createElement('div');
-      circle.style.cssText = `width:${isCurrent?16:11}px;height:${isCurrent?16:11}px;border-radius:50%;flex-shrink:0;` +
-        (isCurrent?'background:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,0.2);':isPast?'background:#059669;':'background:#e2e8f0;');
+      circle.style.cssText = `width:${isCurrent?14:10}px;height:${isCurrent?14:10}px;border-radius:50%;flex-shrink:0;` +
+        (isCurrent?'background:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,0.2);':isPast?'background:#22c55e;':'background:#21262d;');
       const lbl = document.createElement('p');
       lbl.textContent = `${i%12||12}${i<12?'a':'p'}`;
-      lbl.style.cssText = `font-size:10px;font-weight:${isCurrent?800:600};color:${isCurrent?'#2563eb':isPast?'#059669':'#94a3b8'};font-family:'Courier New',monospace;`;
+      lbl.style.cssText = `font-size:9px;font-weight:${isCurrent?700:500};color:${isCurrent?'#0ea5e9':isPast?'#22c55e':'#484f58'};font-family:'Courier New',monospace;`;
       dot.appendChild(circle); dot.appendChild(lbl); strip.appendChild(dot);
     }
   }
@@ -815,19 +845,24 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 
   // ── INSPECTOR GATE ───────────────────────────────────────────
   const inspInput = document.getElementById('inspector-input') as HTMLInputElement;
+  const hdrInspector = document.getElementById('hdr-inspector')!;
   const inspGate  = document.getElementById('inspector-gate')!;
   const gateInput = document.getElementById('gate-name-input') as HTMLInputElement;
   const gateBtn   = document.getElementById('gate-submit-btn')!;
 
+  function setInspectorName(name: string) {
+    inspInput.value = name;
+    hdrInspector.textContent = name || 'Not signed in';
+  }
   function dismissGate(name: string) {
     sessionStorage.setItem('locc_inspector', name);
-    inspInput.value = name;
+    setInspectorName(name);
     inspGate.classList.add('hidden');
   }
 
   const savedInspector = sessionStorage.getItem('locc_inspector') || '';
   if (savedInspector) {
-    inspInput.value = savedInspector;
+    setInspectorName(savedInspector);
     inspGate.classList.add('hidden');
   } else {
     gateInput.addEventListener('input', () => {
@@ -842,7 +877,12 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     });
     setTimeout(() => gateInput.focus(), 150);
   }
-  inspInput.addEventListener('input', () => { sessionStorage.setItem('locc_inspector', inspInput.value); });
+  inspInput.addEventListener('input', () => {
+    sessionStorage.setItem('locc_inspector', inspInput.value);
+    hdrInspector.textContent = inspInput.value || 'Not signed in';
+  });
+  inspInput.addEventListener('focus', () => { inspInput.style.borderColor = 'var(--blue)'; });
+  inspInput.addEventListener('blur',  () => { inspInput.style.borderColor = 'var(--border2)'; });
 
   // ── TAB JUMP ─────────────────────────────────────────────────
   (window as any).jumpTo = (id: string) => {
@@ -883,7 +923,8 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     const pct = (grand/GRAND_TOTAL)*100;
     const bar = document.getElementById('prog-bar')!;
     bar.style.width = pct+'%';
-    bar.style.background = grand===GRAND_TOTAL ? '#059669' : '#2563eb';
+    bar.style.background = grand===GRAND_TOTAL ? '#22c55e' : '#0ea5e9';
+    document.getElementById('prog-label')!.textContent = `${grand} / ${GRAND_TOTAL}`;
     document.getElementById('stat-cleared')!.textContent = String(grand);
     document.getElementById('stat-remain')!.textContent  = String(GRAND_TOTAL-grand);
     document.getElementById('submit-count')!.textContent = `${grand} / ${GRAND_TOTAL} cleared`;
@@ -892,7 +933,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     if (grand === GRAND_TOTAL) {
       submitBtn.classList.add('ready');
       const pill = document.getElementById('status-pill')!;
-      pill.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#d1fae5;color:#059669;flex-shrink:0;';
+      pill.style.cssText = 'font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:rgba(34,197,94,0.15);color:#22c55e;flex-shrink:0;margin-left:10px;border:1px solid rgba(34,197,94,0.3);';
       pill.textContent = '✓ COMPLETE';
     } else {
       submitBtn.classList.remove('ready');
@@ -957,7 +998,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     });
   });
 
-  // ── TAP-TO-CLEAR: doors, safety, chapel, parking ─────────────
+  // ── TAP-TO-CLEAR ─────────────────────────────────────────────
   document.querySelectorAll<HTMLElement>('[data-section="doors"],[data-section="safety"],[data-section="chapel"],[data-section="parking"]').forEach(item => {
     item.addEventListener('click', (e) => {
       if (submitted) return;
@@ -973,7 +1014,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     document.getElementById('skip-banner')!.style.display = 'block';
     document.querySelectorAll<HTMLElement>('[data-section="building"]').forEach(item => {
       const lock = item.querySelector<HTMLElement>('.item-lock')!;
-      lock.outerHTML = `<div class="item-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>`;
+      lock.outerHTML = `<div class="item-dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>`;
       const vb = item.querySelector<HTMLElement>('.verify-btn');
       if (vb) vb.remove();
       item.addEventListener('click', (e) => {
@@ -985,7 +1026,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     });
   }
 
-  // ── TAP-TO-VERIFY: building items ────────────────────────────
+  // ── TAP-TO-VERIFY ────────────────────────────────────────────
   document.querySelectorAll<HTMLElement>('[data-section="building"]').forEach(item => {
     item.addEventListener('click', (e) => {
       if (submitted || skipMode) return;
@@ -1053,7 +1094,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
       }
     } else {
       codeErr.style.display='block';
-      pinBoxes.forEach(b => { b.style.borderColor='#fca5a5'; b.style.background='#fef2f2'; });
+      pinBoxes.forEach(b => { b.style.borderColor='rgba(239,68,68,0.5)'; b.style.background='rgba(239,68,68,0.08)'; });
       pinView.classList.add('shake');
       setTimeout(() => { pinView.classList.remove('shake'); pinBoxes.forEach(b => { b.style.borderColor=''; b.style.background=''; }); }, 350);
       clearPIN(); setTimeout(() => codeInput.focus(), 50);
@@ -1143,15 +1184,12 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     submitted = true;
     if (elapsedInterval) { clearInterval(elapsedInterval); elapsedInterval=null; }
 
-    // Duration string
     let durationText = '';
     if (tourStartTime) {
       const secs = Math.floor((Date.now()-tourStartTime)/1000);
-      const mm = Math.floor(secs/60), ss = secs%60;
-      durationText = `Tour duration: ${mm}m ${ss}s`;
+      durationText = `Tour duration: ${Math.floor(secs/60)}m ${secs%60}s`;
     }
 
-    // Increment rounds counter
     const key = getRoundsKey();
     localStorage.setItem(key, String(parseInt(localStorage.getItem(key)||'0',10)+1));
     updateRoundsDisplay();
@@ -1165,10 +1203,10 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
     durEl.style.display = durationText ? 'block' : 'none';
 
     if (flagCount > 0) {
-      const flagsEl  = document.getElementById('submit-flags')!;
+      const flagsEl   = document.getElementById('submit-flags')!;
       const flagsList = document.getElementById('submit-flags-list')!;
       flagsList.innerHTML = flagLines.map(f =>
-        `<div style="margin-bottom:4px;">• <strong>${f.id} ${f.name}</strong>${f.note?`<br><span style="font-size:12px;opacity:0.75;padding-left:14px;">${f.note}</span>`:''}</div>`
+        `<div style="margin-bottom:4px;">• <strong style="color:var(--txt);">${f.id} ${f.name}</strong>${f.note?`<br><span style="font-size:12px;padding-left:14px;display:inline-block;">${f.note}</span>`:''}</div>`
       ).join('');
       flagsEl.style.display='block';
     }
@@ -1202,7 +1240,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length
 
     document.getElementById('stat-start')!.textContent='--:--';
     const pill = document.getElementById('status-pill')!;
-    pill.style.cssText='font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#dbeafe;color:#2563eb;flex-shrink:0;';
+    pill.style.cssText='font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:var(--blue-lt);color:var(--blue);flex-shrink:0;margin-left:10px;border:1px solid rgba(14,165,233,0.2);';
     pill.textContent='IN PROGRESS';
     buildRoundInfo(); updateProgress();
     window.scrollTo({ top:0, behavior:'smooth' });
