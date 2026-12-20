@@ -34,6 +34,15 @@ const buildingRooms = [
   { num: "B-18", label: "Gym",                 note: "Clear · Lights off · Secured",          code: "5096" },
 ];
 
+const safetyItems = [
+  { num: "S-01", label: "Fire Extinguisher — Main Hallway", note: "Inspect pin, gauge in green, no damage" },
+  { num: "S-02", label: "Fire Extinguisher — Kitchen",      note: "Inspect pin, gauge in green, no damage" },
+  { num: "S-03", label: "Fire Extinguisher — Gym",          note: "Inspect pin, gauge in green, no damage" },
+  { num: "S-04", label: "AED Unit",                         note: "Indicator light green, pads present, cabinet unlocked" },
+  { num: "S-05", label: "Emergency Exit Signs",             note: "All illuminated and unobstructed" },
+  { num: "S-06", label: "First Aid Kit",                    note: "Present, sealed or restocked, accessible" },
+];
+
 const chapelItems = [
   { num: "C-01", label: "Area Clear of People",             note: "No unauthorized individuals present" },
   { num: "C-02", label: "No Visible Damage or Vandalism",   note: "Seating, structure, and surfaces intact" },
@@ -41,7 +50,15 @@ const chapelItems = [
   { num: "C-04", label: "Lighting Functional",              note: "All outdoor lights operational" },
 ];
 
-const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length;
+const parkingItems = [
+  { num: "P-01", label: "Parking Lot — Clear of People",    note: "No unauthorized individuals" },
+  { num: "P-02", label: "Parking Lot Lights",               note: "All poles operational" },
+  { num: "P-03", label: "Main Entrance Area",               note: "Clear, well-lit, no suspicious activity" },
+  { num: "P-04", label: "Dumpster / Service Area",          note: "Clear, no hazards or loitering" },
+  { num: "P-05", label: "Building Exterior — No Damage",    note: "Walk perimeter, check for vandalism" },
+];
+
+const GRAND_TOTAL = doorItems.length + buildingRooms.length + safetyItems.length + chapelItems.length + parkingItems.length;
 ---
 
 <SecurityLayout title="Facility Safety Inspection">
@@ -77,21 +94,51 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
 
   .cx { max-width: 720px; margin: 0 auto; }
 
-  /* ── ITEMS ─────────────────────────────── */
+  /* ── INSPECTOR GATE ─────────────────────────── */
+  #inspector-gate {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--navy);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px; text-align: center;
+  }
+  #inspector-gate.hidden { display: none; }
+  #gate-name-input {
+    width: 100%; max-width: 380px;
+    font-size: 20px; font-weight: 600;
+    color: var(--txt); background: var(--card);
+    border: 2px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; outline: none; margin-top: 24px;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+  }
+  #gate-name-input:focus { border-color: var(--blue); }
+  #gate-submit-btn {
+    width: 100%; max-width: 380px; height: 54px;
+    margin-top: 16px; background: var(--green); color: white;
+    font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+    text-transform: uppercase; border: none; border-radius: 10px;
+    cursor: pointer; transition: background 0.1s;
+    opacity: 0.4; pointer-events: none;
+  }
+  #gate-submit-btn.ready { opacity: 1; pointer-events: all; }
+  #gate-submit-btn.ready:active { background: #047857; }
+
+  /* ── ITEMS ─────────────────────────────────── */
+  .item-wrap { display: block; border-bottom: 1px solid #f1f5f9; }
+  .item-wrap:last-child { border-bottom: none; }
+
   .item {
     display: flex; align-items: center; gap: 14px;
     padding: 14px 20px; min-height: 72px;
     background: var(--card);
-    border-bottom: 1px solid #f1f5f9;
     transition: background 0.1s;
     -webkit-tap-highlight-color: transparent;
     cursor: pointer;
     border-left: 4px solid transparent;
   }
-  .item:last-child { border-bottom: none; }
   .item:not(.done):active { background: #f8fafc; }
   .item.flagged { border-left-color: var(--orange); background: #fffcfa; }
-  .item.flagged:active { background: #fff3ec; }
+  .item.flagged:not(.done):active { background: #fff3ec; }
 
   .item-dot {
     width: 28px; height: 28px; border-radius: 50%;
@@ -119,37 +166,24 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     color: var(--lite); flex-shrink: 0; width: 38px; letter-spacing: 0.02em;
   }
   .item-body { flex: 1; min-width: 0; }
-  .item-name {
-    font-size: 15px; font-weight: 600; color: var(--txt);
-    display: block; line-height: 1.3;
-  }
+  .item-name { font-size: 15px; font-weight: 600; color: var(--txt); display: block; line-height: 1.3; }
   .item-note { font-size: 12px; color: var(--mid); display: block; margin-top: 2px; }
   .item.done .item-name { color: var(--lite); text-decoration: line-through; text-decoration-color: var(--border); }
   .item.done .item-note { color: var(--border); }
 
-  .item-right {
-    display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
-    flex-shrink: 0; min-width: 80px;
-  }
-  .item-ts {
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    color: var(--green); display: none; white-space: nowrap;
-  }
+  .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; min-width: 80px; }
+  .item-ts { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--green); display: none; white-space: nowrap; }
   .item.done .item-ts { display: block; }
-  .item-undo {
-    font-size: 11px; font-weight: 600; color: var(--lite);
-    background: none; border: 1px solid var(--border); border-radius: 5px;
-    padding: 5px 12px; cursor: pointer; display: none; white-space: nowrap;
-  }
+  .item-undo { font-size: 11px; font-weight: 600; color: var(--lite); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 5px 12px; cursor: pointer; display: none; white-space: nowrap; }
   .item.done .item-undo { display: block; }
 
   .item-actions { display: flex; align-items: center; gap: 6px; }
   .item.done .item-actions { display: none; }
 
   .flag-btn {
-    width: 36px; height: 36px; border-radius: 7px; border: 1px solid var(--border);
-    background: var(--bg); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--bg);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
     color: var(--lite); padding: 0; transition: all 0.15s;
     -webkit-tap-highlight-color: transparent; flex-shrink: 0;
   }
@@ -158,75 +192,99 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
 
   .verify-btn {
     font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 9px 16px; border-radius: 7px; border: none; cursor: pointer;
-    background: var(--blue); color: white;
-    transition: background 0.1s; white-space: nowrap; pointer-events: none;
+    padding: 9px 16px; border-radius: 7px; border: none;
+    background: var(--blue); color: white; white-space: nowrap;
+    pointer-events: none;
   }
 
-  /* ── SECTION SHELL ──────────────────────── */
+  /* ── FLAG NOTE ──────────────────────────────── */
+  .flag-note-wrap {
+    overflow: hidden; max-height: 0;
+    transition: max-height 0.22s ease;
+    background: var(--card);
+    padding: 0 20px 0 76px;
+  }
+  .flag-note-wrap.open { max-height: 80px; }
+  .flag-note-textarea {
+    width: 100%; font-size: 14px;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+    color: var(--txt); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; resize: none; outline: none;
+    display: block; margin-bottom: 10px;
+  }
+  .flag-note-textarea:focus { border-color: var(--orange); }
+
+  /* ── SECTION SHELL ──────────────────────────── */
   .sec-shell {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
   }
-
   .sec-hdr {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 20px 12px;
-    background: var(--card);
+    padding: 14px 20px 12px; background: var(--card);
     border-bottom: 1px solid var(--border);
   }
   .sec-left { display: flex; align-items: center; gap: 10px; }
-  .sec-num {
-    font-family: var(--mono); font-size: 11px; font-weight: 800;
-    padding: 3px 8px; border-radius: 4px; color: white; letter-spacing: 0.05em;
-  }
+  .sec-num { font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; color: white; letter-spacing: 0.05em; }
   .sec-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--txt); }
   .sec-sub   { font-size: 11px; color: var(--mid); margin-top: 2px; }
-  .sec-badge {
-    font-size: 12px; font-weight: 700; padding: 4px 12px;
-    border-radius: 999px; background: var(--border); color: var(--mid);
-    font-variant-numeric: tabular-nums;
-  }
+  .sec-badge { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--border); color: var(--mid); font-variant-numeric: tabular-nums; }
   .sec-badge.complete { background: #d1fae5; color: var(--green); }
 
-  /* ── SECTION TABS ───────────────────────── */
+  /* ── SECTION TABS ───────────────────────────── */
+  #tab-row { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #tab-row::-webkit-scrollbar { display: none; }
   .tab-btn {
-    flex: 1; padding: 10px 8px; border: none; background: none; cursor: pointer;
+    flex: none; min-width: 72px; padding: 10px 12px;
+    border: none; background: none; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
-    border-bottom: 3px solid transparent;
-    transition: border-color 0.15s, background 0.1s;
+    border-bottom: 3px solid transparent; transition: border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
   .tab-btn:active { background: rgba(255,255,255,0.05); }
   .tab-btn.active { border-bottom-color: #3b82f6; }
   .tab-btn.done-tab { border-bottom-color: #059669; }
-  .tab-name {
-    font-size: 11px; font-weight: 700; color: #64748b;
-    letter-spacing: 0.05em; text-transform: uppercase;
-  }
+  .tab-name { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase; }
   .tab-btn.active .tab-name { color: #93c5fd; }
   .tab-btn.done-tab .tab-name { color: #34d399; }
-  .tab-count {
-    font-size: 10px; font-weight: 700; color: #475569;
-    font-family: var(--mono);
-  }
+  .tab-count { font-size: 10px; font-weight: 700; color: #475569; font-family: var(--mono); }
   .tab-btn.active .tab-count { color: #93c5fd; }
   .tab-btn.done-tab .tab-count { color: #34d399; }
 
-  /* ── PROGRESS BAR ───────────────────────── */
+  /* ── PROGRESS BAR ───────────────────────────── */
   #prog-bar { transition: width 0.3s ease; }
 
-  /* ── MODAL ──────────────────────────────── */
+  /* ── EMERGENCY STRIP ────────────────────────── */
+  .emerg-strip {
+    display: flex; gap: 8px;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; flex-wrap: nowrap;
+  }
+  .emerg-strip::-webkit-scrollbar { display: none; }
+  .emerg-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 14px; height: 40px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
+    white-space: nowrap; text-decoration: none; flex-shrink: 0;
+    transition: opacity 0.15s; -webkit-tap-highlight-color: transparent;
+    font-family: 'Albert Sans', system-ui, sans-serif;
+  }
+  .emerg-btn:active { opacity: 0.75; }
+  .emerg-btn.red   { background: var(--red);   color: white; }
+  .emerg-btn.slate { background: var(--navy2); color: #93c5fd; }
+  .emerg-btn.amber { background: var(--amber-lt); color: var(--amber); border: 1px solid #fde68a; }
+
+  /* ── MODAL ──────────────────────────────────── */
   #code-modal {
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
     background: rgba(15,23,42,0.72);
     opacity: 0; pointer-events: none;
-    transition: opacity 0.2s;
-    padding: 24px;
+    transition: opacity 0.2s; padding: 24px;
   }
   #code-modal.open { opacity: 1; pointer-events: all; }
   #modal-sheet {
@@ -246,8 +304,8 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     font-size: 32px; font-weight: 700; color: var(--txt);
     transition: border-color 0.12s, background 0.12s;
   }
-  .pin-box.active  { border-color: var(--blue); background: var(--blue-lt); }
-  .pin-box.filled  { border-color: #93c5fd; }
+  .pin-box.active { border-color: var(--blue); background: var(--blue-lt); }
+  .pin-box.filled { border-color: #93c5fd; }
 
   @keyframes shake {
     0%,100% { transform: translateX(0); }
@@ -265,19 +323,12 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
   .scan-line { position: absolute; width: 100%; height: 2px; background: linear-gradient(90deg,transparent,#3b82f6,transparent); animation: scan 1.8s linear infinite; }
   @keyframes scan { 0% { top: 8%; } 100% { top: 92%; } }
 
-  /* ── SKIP BANNER ────────────────────────── */
+  /* ── SKIP BANNER ────────────────────────────── */
   #skip-banner { display: none; background: var(--amber-lt); border-bottom: 1px solid #fde68a; padding: 9px 20px; font-size: 12px; font-weight: 700; color: var(--amber); letter-spacing: 0.04em; text-align: center; }
 
-  /* ── SUBMIT BAR ─────────────────────────── */
-  #submit-bar {
-    position: sticky; bottom: 0; z-index: 10;
-    background: var(--card); border-top: 1px solid var(--border);
-    padding: 14px 20px;
-  }
-  .submit-inner {
-    max-width: 720px; margin: 0 auto;
-    display: flex; align-items: center; gap: 14px;
-  }
+  /* ── SUBMIT BAR ─────────────────────────────── */
+  #submit-bar { position: sticky; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--border); padding: 14px 20px; }
+  .submit-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
   #submit-btn {
     flex: 1; padding: 15px; border-radius: 10px; border: none; cursor: pointer;
     font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
@@ -288,9 +339,19 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
   #submit-btn.ready:active { background: #047857; }
   #submit-count { font-size: 12px; font-weight: 700; color: var(--mid); flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* ── SUBMITTED VIEW ─────────────────────── */
+  /* ── SUBMITTED VIEW ─────────────────────────── */
   #submitted-view { display: none; }
 </style>
+
+<!-- ── INSPECTOR GATE ──────────────────────────────────────────── -->
+<div id="inspector-gate">
+  <p style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:#475569;text-transform:uppercase;margin-bottom:8px;">Lake Ozark Christian Church</p>
+  <p style="font-size:28px;font-weight:800;color:white;line-height:1.1;margin-bottom:4px;">Security Patrol</p>
+  <p style="font-size:14px;color:#64748b;">Enter your name to begin the inspection.</p>
+  <input id="gate-name-input" type="text" placeholder="Inspector name or badge ID" autocomplete="name" />
+  <button id="gate-submit-btn">Begin Patrol</button>
+  <p style="font-size:11px;color:#334155;margin-top:16px;">Your name will be recorded on the inspection report.</p>
+</div>
 
 <div style="background:var(--bg); min-height:100vh; padding-bottom:88px;">
 
@@ -299,7 +360,6 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
 
     <div id="skip-banner">⚠ MANUAL OVERRIDE — VERIFICATION BYPASSED</div>
 
-    <!-- Top bar -->
     <div class="cx" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px 10px;">
       <div>
         <p style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:#475569;text-transform:uppercase;margin-bottom:3px;">Lake Ozark Christian Church</p>
@@ -311,12 +371,10 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
       </div>
     </div>
 
-    <!-- Progress bar -->
     <div style="height:3px;background:var(--navy3);">
       <div id="prog-bar" style="height:100%;width:0%;background:var(--blue);border-radius:0 2px 2px 0;"></div>
     </div>
 
-    <!-- Stats strip -->
     <div class="cx" style="display:grid;grid-template-columns:repeat(4,1fr);">
       <div style="padding:8px 10px;text-align:center;border-right:1px solid var(--navy3);">
         <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Round</p>
@@ -331,25 +389,33 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <p id="stat-remain" style="font-size:14px;font-weight:800;color:#fbbf24;font-family:var(--mono);">{GRAND_TOTAL}</p>
       </div>
       <div style="padding:8px 10px;text-align:center;">
-        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Started</p>
+        <p style="font-size:8px;font-weight:700;letter-spacing:0.08em;color:#475569;text-transform:uppercase;margin-bottom:2px;">Elapsed</p>
         <p id="stat-start" style="font-size:12px;font-weight:800;color:white;font-family:var(--mono);">--:--</p>
       </div>
     </div>
 
-    <!-- Section tabs -->
-    <div style="background:var(--navy2);border-top:1px solid var(--navy3);">
-      <div class="cx" style="display:flex;">
-        <button class="tab-btn active" id="tab-doors" onclick="jumpTo('doors-anchor')">
+    <!-- Section tabs — 5 slots, scrollable -->
+    <div id="tab-row" style="background:var(--navy2);border-top:1px solid var(--navy3);">
+      <div class="cx" style="display:flex;min-width:max-content;">
+        <button class="tab-btn active" id="tab-doors" onclick="jumpTo('doors-anchor')" style="border-right:1px solid var(--navy3);">
           <span class="tab-name">Doors</span>
           <span class="tab-count" id="tab-doors-count">0/{doorItems.length}</span>
         </button>
-        <button class="tab-btn" id="tab-building" onclick="jumpTo('building-anchor')" style="border-left:1px solid var(--navy3);border-right:1px solid var(--navy3);">
+        <button class="tab-btn" id="tab-building" onclick="jumpTo('building-anchor')" style="border-right:1px solid var(--navy3);">
           <span class="tab-name">Building</span>
           <span class="tab-count" id="tab-building-count">0/{buildingRooms.length}</span>
         </button>
-        <button class="tab-btn" id="tab-chapel" onclick="jumpTo('chapel-anchor')">
+        <button class="tab-btn" id="tab-safety" onclick="jumpTo('safety-anchor')" style="border-right:1px solid var(--navy3);">
+          <span class="tab-name">Safety</span>
+          <span class="tab-count" id="tab-safety-count">0/{safetyItems.length}</span>
+        </button>
+        <button class="tab-btn" id="tab-chapel" onclick="jumpTo('chapel-anchor')" style="border-right:1px solid var(--navy3);">
           <span class="tab-name">Chapel</span>
           <span class="tab-count" id="tab-chapel-count">0/{chapelItems.length}</span>
+        </button>
+        <button class="tab-btn" id="tab-parking" onclick="jumpTo('parking-anchor')">
+          <span class="tab-name">Parking</span>
+          <span class="tab-count" id="tab-parking-count">0/{parkingItems.length}</span>
         </button>
       </div>
     </div>
@@ -359,14 +425,12 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
   <div class="cx" style="padding:16px 20px 0;">
     <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.05);padding:16px 20px;">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;">
-        <!-- Inspector -->
         <div>
           <label style="display:block;font-size:10px;font-weight:700;color:var(--lite);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Inspector</label>
           <input id="inspector-input" type="text" placeholder="Name or badge ID"
             style="width:100%;font-size:16px;font-weight:600;color:var(--txt);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;outline:none;font-family:'Albert Sans',system-ui,sans-serif;"
           />
         </div>
-        <!-- Round info -->
         <div style="display:flex;flex-direction:column;justify-content:center;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div>
@@ -377,15 +441,35 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
           </div>
         </div>
       </div>
+
       <!-- Rounds strip -->
       <div>
         <p style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:var(--lite);text-transform:uppercase;margin-bottom:8px;">Today's Rounds</p>
         <div id="rounds-strip" style="display:flex;gap:7px;align-items:flex-end;overflow-x:auto;padding-bottom:2px;"></div>
       </div>
+
+      <!-- Completed rounds counter -->
+      <p id="rounds-today" style="font-size:11px;font-weight:600;color:var(--mid);margin-top:8px;">— rounds completed today</p>
+
+      <!-- Emergency contacts -->
+      <div class="emerg-strip">
+        <a href="tel:911" class="emerg-btn red">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          911 Emergency
+        </a>
+        <a href="tel:5733462243" class="emerg-btn slate">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          Non-Emergency
+        </a>
+        <a href="tel:5731234567" class="emerg-btn amber">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.73a16 16 0 006.29 6.29l1.42-1.42a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          Facilities
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- ── SECTION 1: DOORS ─────────────────────────────────────── -->
+  <!-- ── SECTION 1: PERIMETER DOORS ──────────────────────────── -->
   <div class="cx" style="padding:20px 20px 0;" id="doors-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
@@ -399,23 +483,28 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <span id="doors-badge" class="sec-badge">0/{doorItems.length}</span>
       </div>
       {doorItems.map((item) => (
-        <div class="item" data-section="doors">
-          <div class="item-dot">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <span class="item-id">{item.num}</span>
-          <div class="item-body">
-            <span class="item-name">{item.label}</span>
-            <span class="item-note">{item.note}</span>
-          </div>
-          <div class="item-right">
-            <div class="item-actions">
-              <button class="flag-btn" title="Flag issue">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-              </button>
+        <div class="item-wrap">
+          <div class="item" data-section="doors">
+            <div class="item-dot">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
-            <span class="item-ts"></span>
-            <button class="item-undo">Undo</button>
+            <span class="item-id">{item.num}</span>
+            <div class="item-body">
+              <span class="item-name">{item.label}</span>
+              <span class="item-note">{item.note}</span>
+            </div>
+            <div class="item-right">
+              <div class="item-actions">
+                <button class="flag-btn" title="Flag issue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </button>
+              </div>
+              <span class="item-ts"></span>
+              <button class="item-undo">Undo</button>
+            </div>
+          </div>
+          <div class="flag-note-wrap">
+            <textarea class="flag-note-textarea" rows="2" placeholder="Describe the issue..."></textarea>
           </div>
         </div>
       ))}
@@ -436,37 +525,84 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <span id="building-badge" class="sec-badge">0/{buildingRooms.length}</span>
       </div>
       {buildingRooms.map((item) => (
-        <div class="item" data-section="building" data-code={item.code} data-label={item.label} data-num={item.num}>
-          <div class="item-lock">
-            <svg class="ico-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            <svg class="ico-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <span class="item-id">{item.num}</span>
-          <div class="item-body">
-            <span class="item-name">{item.label}</span>
-            <span class="item-note">{item.note}</span>
-          </div>
-          <div class="item-right">
-            <div class="item-actions">
-              <button class="flag-btn" title="Flag issue">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-              </button>
-              <div class="verify-btn">Verify</div>
+        <div class="item-wrap">
+          <div class="item" data-section="building" data-code={item.code} data-label={item.label} data-num={item.num}>
+            <div class="item-lock">
+              <svg class="ico-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <svg class="ico-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
-            <span class="item-ts"></span>
-            <button class="item-undo">Undo</button>
+            <span class="item-id">{item.num}</span>
+            <div class="item-body">
+              <span class="item-name">{item.label}</span>
+              <span class="item-note">{item.note}</span>
+            </div>
+            <div class="item-right">
+              <div class="item-actions">
+                <button class="flag-btn" title="Flag issue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </button>
+                <div class="verify-btn">Verify</div>
+              </div>
+              <span class="item-ts"></span>
+              <button class="item-undo">Undo</button>
+            </div>
+          </div>
+          <div class="flag-note-wrap">
+            <textarea class="flag-note-textarea" rows="2" placeholder="Describe the issue..."></textarea>
           </div>
         </div>
       ))}
     </div>
   </div>
 
-  <!-- ── SECTION 3: OUTDOOR CHAPEL ───────────────────────────── -->
+  <!-- ── SECTION 3: SAFETY EQUIPMENT ─────────────────────────── -->
+  <div class="cx" style="padding:16px 20px 0;" id="safety-anchor">
+    <div class="sec-shell">
+      <div class="sec-hdr">
+        <div class="sec-left">
+          <span class="sec-num" style="background:#059669;">03</span>
+          <div>
+            <p class="sec-title">Safety Equipment</p>
+            <p class="sec-sub">Inspect all safety devices and signage</p>
+          </div>
+        </div>
+        <span id="safety-badge" class="sec-badge">0/{safetyItems.length}</span>
+      </div>
+      {safetyItems.map((item) => (
+        <div class="item-wrap">
+          <div class="item" data-section="safety">
+            <div class="item-dot">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span class="item-id">{item.num}</span>
+            <div class="item-body">
+              <span class="item-name">{item.label}</span>
+              <span class="item-note">{item.note}</span>
+            </div>
+            <div class="item-right">
+              <div class="item-actions">
+                <button class="flag-btn" title="Flag issue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </button>
+              </div>
+              <span class="item-ts"></span>
+              <button class="item-undo">Undo</button>
+            </div>
+          </div>
+          <div class="flag-note-wrap">
+            <textarea class="flag-note-textarea" rows="2" placeholder="Describe the issue..."></textarea>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: OUTDOOR CHAPEL ───────────────────────────── -->
   <div class="cx" style="padding:16px 20px 0;" id="chapel-anchor">
     <div class="sec-shell">
       <div class="sec-hdr">
         <div class="sec-left">
-          <span class="sec-num" style="background:#0891b2;">03</span>
+          <span class="sec-num" style="background:#0891b2;">04</span>
           <div>
             <p class="sec-title">Outdoor Chapel</p>
             <p class="sec-sub">Exterior grounds inspection</p>
@@ -475,23 +611,70 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <span id="chapel-badge" class="sec-badge">0/{chapelItems.length}</span>
       </div>
       {chapelItems.map((item) => (
-        <div class="item" data-section="chapel">
-          <div class="item-dot">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <span class="item-id">{item.num}</span>
-          <div class="item-body">
-            <span class="item-name">{item.label}</span>
-            <span class="item-note">{item.note}</span>
-          </div>
-          <div class="item-right">
-            <div class="item-actions">
-              <button class="flag-btn" title="Flag issue">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-              </button>
+        <div class="item-wrap">
+          <div class="item" data-section="chapel">
+            <div class="item-dot">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
             </div>
-            <span class="item-ts"></span>
-            <button class="item-undo">Undo</button>
+            <span class="item-id">{item.num}</span>
+            <div class="item-body">
+              <span class="item-name">{item.label}</span>
+              <span class="item-note">{item.note}</span>
+            </div>
+            <div class="item-right">
+              <div class="item-actions">
+                <button class="flag-btn" title="Flag issue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </button>
+              </div>
+              <span class="item-ts"></span>
+              <button class="item-undo">Undo</button>
+            </div>
+          </div>
+          <div class="flag-note-wrap">
+            <textarea class="flag-note-textarea" rows="2" placeholder="Describe the issue..."></textarea>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- ── SECTION 5: PARKING & EXTERIOR ───────────────────────── -->
+  <div class="cx" style="padding:16px 20px 0;" id="parking-anchor">
+    <div class="sec-shell">
+      <div class="sec-hdr">
+        <div class="sec-left">
+          <span class="sec-num" style="background:#0891b2;">05</span>
+          <div>
+            <p class="sec-title">Parking &amp; Exterior</p>
+            <p class="sec-sub">Walk the perimeter and parking areas</p>
+          </div>
+        </div>
+        <span id="parking-badge" class="sec-badge">0/{parkingItems.length}</span>
+      </div>
+      {parkingItems.map((item) => (
+        <div class="item-wrap">
+          <div class="item" data-section="parking">
+            <div class="item-dot">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span class="item-id">{item.num}</span>
+            <div class="item-body">
+              <span class="item-name">{item.label}</span>
+              <span class="item-note">{item.note}</span>
+            </div>
+            <div class="item-right">
+              <div class="item-actions">
+                <button class="flag-btn" title="Flag issue">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </button>
+              </div>
+              <span class="item-ts"></span>
+              <button class="item-undo">Undo</button>
+            </div>
+          </div>
+          <div class="flag-note-wrap">
+            <textarea class="flag-note-textarea" rows="2" placeholder="Describe the issue..."></textarea>
           </div>
         </div>
       ))}
@@ -510,12 +693,16 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
 </div>
 
 <!-- ── SUBMITTED VIEW ───────────────────────────────────────── -->
-<div id="submitted-view" style="position:fixed;inset:0;z-index:50;background:var(--green);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;">
-  <svg style="width:56px;height:56px;margin-bottom:16px;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M5 13l4 4L19 7"/></svg>
+<div id="submitted-view" style="position:fixed;inset:0;z-index:50;background:var(--green);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto;">
+  <svg style="width:56px;height:56px;margin-bottom:16px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M5 13l4 4L19 7"/></svg>
   <p style="font-size:24px;font-weight:800;color:white;margin-bottom:8px;">Inspection Submitted</p>
   <p id="submit-ts" style="font-size:14px;color:rgba(255,255,255,0.8);max-width:360px;line-height:1.5;"></p>
-  <p id="submit-flags" style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:8px;display:none;"></p>
-  <button id="new-round-btn" style="margin-top:28px;padding:14px 32px;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);border-radius:10px;color:white;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;">
+  <p id="submit-duration" style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;"></p>
+  <div id="submit-flags" style="display:none;margin-top:12px;background:rgba(0,0,0,0.15);border-radius:10px;padding:12px 16px;max-width:400px;width:100%;text-align:left;">
+    <p style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.6);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Flagged Items</p>
+    <div id="submit-flags-list" style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.6;"></div>
+  </div>
+  <button id="new-round-btn" style="margin-top:28px;padding:14px 32px;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);border-radius:10px;color:white;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;flex-shrink:0;">
     Start Next Round
   </button>
 </div>
@@ -532,10 +719,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-
     <p style="font-size:13px;color:var(--mid);margin-bottom:20px;">Enter or scan the 4-digit code on the label in this room.</p>
-
-    <!-- PIN view -->
     <div id="pin-view">
       <div class="pin-row">
         <div class="pin-box" id="pin-0"></div>
@@ -545,17 +729,13 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
       </div>
       <input id="code-input" type="tel" inputmode="numeric" maxlength="4" autocomplete="off"
         style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" />
-      <p id="code-error" style="font-size:12px;font-weight:700;color:var(--red);text-align:center;min-height:18px;margin-top:10px;display:none;">
-        Incorrect code — try again
-      </p>
+      <p id="code-error" style="font-size:12px;font-weight:700;color:var(--red);text-align:center;min-height:18px;margin-top:10px;display:none;">Incorrect code — try again</p>
       <p style="font-size:11px;color:var(--lite);text-align:center;margin-top:6px;">Tap boxes to bring up keyboard · or scan below</p>
       <button id="scan-btn" style="width:100%;margin-top:14px;padding:14px;background:var(--blue-lt);border:2px solid #bfdbfe;border-radius:10px;font-size:14px;font-weight:800;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:0.03em;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
         Scan QR Code
       </button>
     </div>
-
-    <!-- Camera view -->
     <div id="camera-view">
       <p style="font-size:13px;color:var(--mid);margin-bottom:12px;">Point camera at the QR label in this room.</p>
       <div style="position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;">
@@ -563,25 +743,41 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         <canvas id="qr-canvas" style="display:none;"></canvas>
         <div class="scan-guide"><div class="scan-box"><div class="scan-line"></div></div></div>
       </div>
-      <button id="cancel-scan" style="width:100%;margin-top:12px;padding:13px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--mid);cursor:pointer;">
-        Cancel
-      </button>
+      <button id="cancel-scan" style="width:100%;margin-top:12px;padding:13px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--mid);cursor:pointer;">Cancel</button>
     </div>
   </div>
 </div>
 
 <script>
-  const SECTION_TOTALS: Record<string,number> = { doors: 9, building: 18, chapel: 4 };
-  const GRAND_TOTAL = 31;
+  // ── CONFIG ───────────────────────────────────────────────────
+  const SECTION_TOTALS: Record<string,number> = { doors:9, building:18, safety:6, chapel:4, parking:5 };
+  const GRAND_TOTAL = 42;
 
+  // ── STATE ────────────────────────────────────────────────────
   let currentItem: HTMLElement | null = null;
   let currentCode = '';
   let tourStarted = false;
+  let tourStartTime: number | null = null;
+  let elapsedInterval: ReturnType<typeof setInterval> | null = null;
   let cameraStream: MediaStream | null = null;
   let cameraRAF: number | null = null;
   let submitted = false;
 
-  // ── CLOCK ─────────────────────────────────────────────────────
+  // ── ROUNDS COUNTER (localStorage, date-keyed) ────────────────
+  function getRoundsKey(): string {
+    const d = new Date();
+    return `locc_rounds_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function updateRoundsDisplay() {
+    const count = parseInt(localStorage.getItem(getRoundsKey()) || '0', 10);
+    document.getElementById('rounds-today')!.textContent =
+      count === 0 ? '— rounds completed today' :
+      count === 1 ? '1 round completed today' :
+      `${count} rounds completed today`;
+  }
+  updateRoundsDisplay();
+
+  // ── CLOCK ────────────────────────────────────────────────────
   const hdrTime = document.getElementById('hdr-time')!;
   const hdrDate = document.getElementById('hdr-date')!;
   function fmt24(d: Date) { return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
@@ -590,14 +786,10 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
   hdrTime.textContent = fmt24(new Date());
   setInterval(() => { hdrTime.textContent = fmt24(new Date()); }, 1000);
 
-  // ── ROUND / SLOT ───────────────────────────────────────────────
+  // ── ROUND / SLOT ─────────────────────────────────────────────
   function buildRoundInfo() {
     const h = new Date().getHours();
-    const toAmPm = (hr: number) => {
-      const suffix = hr >= 12 ? 'PM' : 'AM';
-      const h12 = hr % 12 || 12;
-      return `${h12}:00 ${suffix}`;
-    };
+    const toAmPm = (hr: number) => `${hr%12||12}:00 ${hr>=12?'PM':'AM'}`;
     const roundNum = h + 1;
     document.getElementById('stat-round')!.textContent = `R${String(roundNum).padStart(2,'0')}`;
     document.getElementById('round-label')!.textContent = `Round ${roundNum} of 24`;
@@ -605,69 +797,95 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
 
     const strip = document.getElementById('rounds-strip')!;
     strip.innerHTML = '';
-    const start = Math.max(0, h - 6);
-    const end   = Math.min(23, h + 3);
+    const start = Math.max(0, h-6), end = Math.min(23, h+3);
     for (let i = start; i <= end; i++) {
-      const isCurrent = i === h;
-      const isPast    = i < h;
+      const isCurrent = i===h, isPast = i<h;
       const dot = document.createElement('div');
       dot.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;`;
       const circle = document.createElement('div');
       circle.style.cssText = `width:${isCurrent?16:11}px;height:${isCurrent?16:11}px;border-radius:50%;flex-shrink:0;` +
-        (isCurrent ? 'background:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,0.2);' :
-         isPast    ? 'background:#059669;' :
-                    'background:#e2e8f0;');
+        (isCurrent?'background:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,0.2);':isPast?'background:#059669;':'background:#e2e8f0;');
       const lbl = document.createElement('p');
       lbl.textContent = `${i%12||12}${i<12?'a':'p'}`;
       lbl.style.cssText = `font-size:10px;font-weight:${isCurrent?800:600};color:${isCurrent?'#2563eb':isPast?'#059669':'#94a3b8'};font-family:'Courier New',monospace;`;
-      dot.appendChild(circle);
-      dot.appendChild(lbl);
-      strip.appendChild(dot);
+      dot.appendChild(circle); dot.appendChild(lbl); strip.appendChild(dot);
     }
   }
   buildRoundInfo();
 
-  // ── INSPECTOR ──────────────────────────────────────────────────
+  // ── INSPECTOR GATE ───────────────────────────────────────────
   const inspInput = document.getElementById('inspector-input') as HTMLInputElement;
+  const inspGate  = document.getElementById('inspector-gate')!;
+  const gateInput = document.getElementById('gate-name-input') as HTMLInputElement;
+  const gateBtn   = document.getElementById('gate-submit-btn')!;
+
+  function dismissGate(name: string) {
+    sessionStorage.setItem('locc_inspector', name);
+    inspInput.value = name;
+    inspGate.classList.add('hidden');
+  }
+
   const savedInspector = sessionStorage.getItem('locc_inspector') || '';
-  if (savedInspector) inspInput.value = savedInspector;
+  if (savedInspector) {
+    inspInput.value = savedInspector;
+    inspGate.classList.add('hidden');
+  } else {
+    gateInput.addEventListener('input', () => {
+      gateBtn.classList.toggle('ready', gateInput.value.trim().length > 0);
+    });
+    gateInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && gateInput.value.trim()) dismissGate(gateInput.value.trim());
+    });
+    gateBtn.addEventListener('click', () => {
+      const name = gateInput.value.trim();
+      if (name) dismissGate(name);
+    });
+    setTimeout(() => gateInput.focus(), 150);
+  }
   inspInput.addEventListener('input', () => { sessionStorage.setItem('locc_inspector', inspInput.value); });
 
-  // ── TAB JUMP ───────────────────────────────────────────────────
+  // ── TAB JUMP ─────────────────────────────────────────────────
   (window as any).jumpTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
     const navH = document.getElementById('nav-bar')!.offsetHeight;
-    const y = el.getBoundingClientRect().top + window.scrollY - navH - 8;
-    window.scrollTo({ top: y, behavior: 'smooth' });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - 8, behavior: 'smooth' });
   };
 
-  // ── PROGRESS ───────────────────────────────────────────────────
+  // ── ELAPSED TIMER ────────────────────────────────────────────
+  function startElapsedTimer() {
+    if (tourStarted) return;
+    tourStarted = true;
+    tourStartTime = Date.now();
+    const cell = document.getElementById('stat-start')!;
+    if (elapsedInterval) clearInterval(elapsedInterval);
+    elapsedInterval = setInterval(() => {
+      const secs = Math.floor((Date.now() - tourStartTime!) / 1000);
+      cell.textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;
+    }, 1000);
+  }
+
+  // ── PROGRESS ─────────────────────────────────────────────────
   function updateProgress() {
     let grand = 0;
-    const sections = ['doors','building','chapel'];
-    sections.forEach(sec => {
+    ['doors','building','safety','chapel','parking'].forEach(sec => {
       const total = SECTION_TOTALS[sec];
       const done  = document.querySelectorAll(`[data-section="${sec}"].done`).length;
       grand += done;
-
       const badge = document.getElementById(`${sec}-badge`)!;
       badge.textContent = `${done}/${total}`;
       badge.className = `sec-badge${done===total?' complete':''}`;
-
       const tab = document.getElementById(`tab-${sec}`)!;
-      const tabCount = document.getElementById(`tab-${sec}-count`)!;
-      tabCount.textContent = `${done}/${total}`;
+      document.getElementById(`tab-${sec}-count`)!.textContent = `${done}/${total}`;
       tab.className = `tab-btn${done===total?' done-tab':''}`;
     });
 
-    const pct = (grand / GRAND_TOTAL) * 100;
+    const pct = (grand/GRAND_TOTAL)*100;
     const bar = document.getElementById('prog-bar')!;
-    bar.style.width = pct + '%';
-    bar.style.background = grand === GRAND_TOTAL ? '#059669' : '#2563eb';
-
+    bar.style.width = pct+'%';
+    bar.style.background = grand===GRAND_TOTAL ? '#059669' : '#2563eb';
     document.getElementById('stat-cleared')!.textContent = String(grand);
-    document.getElementById('stat-remain')!.textContent  = String(GRAND_TOTAL - grand);
+    document.getElementById('stat-remain')!.textContent  = String(GRAND_TOTAL-grand);
     document.getElementById('submit-count')!.textContent = `${grand} / ${GRAND_TOTAL} cleared`;
 
     const submitBtn = document.getElementById('submit-btn')!;
@@ -681,17 +899,17 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     }
   }
 
-  // ── SCROLL TO NEXT ─────────────────────────────────────────────
+  // ── SCROLL TO NEXT ───────────────────────────────────────────
   function scrollToNext(doneItem: HTMLElement) {
     const all = Array.from(document.querySelectorAll<HTMLElement>('.item'));
     const idx = all.indexOf(doneItem);
-    const next = all.slice(idx + 1).find(i => !i.classList.contains('done'));
-    if (next) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+    const next = all.slice(idx+1).find(i => !i.classList.contains('done'));
+    if (next) setTimeout(() => next.scrollIntoView({ behavior:'smooth', block:'center' }), 250);
   }
 
-  // ── MARK DONE (non-building) ───────────────────────────────────
+  // ── MARK DONE ────────────────────────────────────────────────
   function markDone(item: HTMLElement) {
-    if (!tourStarted) { tourStarted = true; document.getElementById('stat-start')!.textContent = fmt24(new Date()); }
+    startElapsedTimer();
     item.classList.add('done');
     item.querySelector<HTMLElement>('.item-ts')!.textContent = fmt24(new Date());
     if (navigator.vibrate) navigator.vibrate(35);
@@ -699,16 +917,36 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     scrollToNext(item);
   }
 
-  // ── FLAG BUTTONS ───────────────────────────────────────────────
+  // ── FLAG BUTTONS + INLINE NOTES ──────────────────────────────
   document.querySelectorAll<HTMLButtonElement>('.flag-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const item = btn.closest<HTMLElement>('.item')!;
-      item.classList.toggle('flagged');
+      const wrap = item.closest<HTMLElement>('.item-wrap')!;
+      const noteWrap = wrap.querySelector<HTMLElement>('.flag-note-wrap')!;
+      const textarea = noteWrap.querySelector<HTMLTextAreaElement>('.flag-note-textarea')!;
+      const isNowFlagged = !item.classList.contains('flagged');
+      item.classList.toggle('flagged', isNowFlagged);
+      noteWrap.classList.toggle('open', isNowFlagged);
+      if (isNowFlagged) {
+        setTimeout(() => textarea.focus(), 230);
+      } else {
+        textarea.value = '';
+        item.dataset.flagNote = '';
+      }
     });
   });
 
-  // ── UNDO BUTTONS ───────────────────────────────────────────────
+  document.querySelectorAll<HTMLTextAreaElement>('.flag-note-textarea').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const item = ta.closest<HTMLElement>('.item-wrap')!.querySelector<HTMLElement>('.item')!;
+      item.dataset.flagNote = ta.value;
+    });
+    ta.addEventListener('click', (e) => e.stopPropagation());
+    ta.addEventListener('touchstart', (e) => e.stopPropagation());
+  });
+
+  // ── UNDO BUTTONS ─────────────────────────────────────────────
   document.querySelectorAll<HTMLButtonElement>('.item-undo').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -719,22 +957,40 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     });
   });
 
-  // ── TAP-TO-CLEAR: doors + chapel ──────────────────────────────
-  document.querySelectorAll<HTMLElement>('[data-section="doors"], [data-section="chapel"]').forEach(item => {
+  // ── TAP-TO-CLEAR: doors, safety, chapel, parking ─────────────
+  document.querySelectorAll<HTMLElement>('[data-section="doors"],[data-section="safety"],[data-section="chapel"],[data-section="parking"]').forEach(item => {
     item.addEventListener('click', (e) => {
       if (submitted) return;
       const t = e.target as HTMLElement;
-      if (t.closest('.item-undo') || t.closest('.flag-btn')) return;
+      if (t.closest('.item-undo') || t.closest('.flag-btn') || t.closest('.flag-note-wrap')) return;
       if (!item.classList.contains('done')) markDone(item);
     });
   });
 
-  // ── TAP-TO-VERIFY: building items ─────────────────────────────
+  // ── SKIP MODE ────────────────────────────────────────────────
+  const skipMode = new URLSearchParams(window.location.search).has('skip');
+  if (skipMode) {
+    document.getElementById('skip-banner')!.style.display = 'block';
+    document.querySelectorAll<HTMLElement>('[data-section="building"]').forEach(item => {
+      const lock = item.querySelector<HTMLElement>('.item-lock')!;
+      lock.outerHTML = `<div class="item-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>`;
+      const vb = item.querySelector<HTMLElement>('.verify-btn');
+      if (vb) vb.remove();
+      item.addEventListener('click', (e) => {
+        if (submitted) return;
+        const t = e.target as HTMLElement;
+        if (t.closest('.item-undo') || t.closest('.flag-btn') || t.closest('.flag-note-wrap')) return;
+        if (!item.classList.contains('done')) markDone(item);
+      });
+    });
+  }
+
+  // ── TAP-TO-VERIFY: building items ────────────────────────────
   document.querySelectorAll<HTMLElement>('[data-section="building"]').forEach(item => {
     item.addEventListener('click', (e) => {
       if (submitted || skipMode) return;
       const t = e.target as HTMLElement;
-      if (t.closest('.item-undo') || t.closest('.flag-btn')) return;
+      if (t.closest('.item-undo') || t.closest('.flag-btn') || t.closest('.flag-note-wrap')) return;
       if (item.classList.contains('done')) return;
       currentItem = item;
       currentCode = item.dataset.code!;
@@ -742,29 +998,7 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     });
   });
 
-  // ── SKIP MODE ──────────────────────────────────────────────────
-  const skipMode = new URLSearchParams(window.location.search).has('skip');
-  if (skipMode) {
-    document.getElementById('skip-banner')!.style.display = 'block';
-    document.querySelectorAll<HTMLElement>('[data-section="building"]').forEach(item => {
-      // Replace lock icon with dot and remove verify button
-      const lock = item.querySelector<HTMLElement>('.item-lock')!;
-      lock.outerHTML = `<div class="item-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>`;
-      const vb = item.querySelector<HTMLElement>('.verify-btn');
-      if (vb) vb.remove();
-      // Re-bind as simple tap-to-clear
-      item.addEventListener('click', (e) => {
-        if (submitted) return;
-        const t = e.target as HTMLElement;
-        if (t.closest('.item-undo') || t.closest('.flag-btn')) return;
-        if (!item.classList.contains('done')) markDone(item);
-      });
-    });
-    // Remove the existing building tap-to-verify listeners by cloning (they were added above)
-    // The skip-mode listeners are added last, so both fire — but we guard with done check; fine.
-  }
-
-  // ── MODAL ──────────────────────────────────────────────────────
+  // ── MODAL ────────────────────────────────────────────────────
   const modal     = document.getElementById('code-modal')!;
   const pinView   = document.getElementById('pin-view')!;
   const camView   = document.getElementById('camera-view')!;
@@ -784,35 +1018,33 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
     clearPIN(); codeErr.style.display = 'none';
   }
   document.getElementById('modal-close')!.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  modal.addEventListener('click', (e) => { if (e.target===modal) closeModal(); });
 
-  // ── PIN ────────────────────────────────────────────────────────
+  // ── PIN ──────────────────────────────────────────────────────
   const pinBoxes = [0,1,2,3].map(i => document.getElementById(`pin-${i}`)!);
-  function clearPIN() { codeInput.value = ''; renderPIN(''); }
+  function clearPIN() { codeInput.value=''; renderPIN(''); }
   function renderPIN(val: string) {
     pinBoxes.forEach((b,i) => {
       b.textContent = val[i] ? '•' : '';
-      b.className = 'pin-box' + (i < val.length ? ' filled' : i === val.length ? ' active' : '');
+      b.className = 'pin-box'+(i<val.length?' filled':i===val.length?' active':'');
     });
   }
-  // Tap a pin box to focus the hidden input
   pinBoxes.forEach(b => b.addEventListener('click', () => codeInput.focus()));
-
   codeInput.addEventListener('input', () => {
     const val = codeInput.value.replace(/\D/g,'').slice(0,4);
-    codeInput.value = val; renderPIN(val); codeErr.style.display = 'none';
-    if (val.length === 4) setTimeout(() => validateCode(val), 80);
+    codeInput.value=val; renderPIN(val); codeErr.style.display='none';
+    if (val.length===4) setTimeout(() => validateCode(val), 80);
   });
   codeInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && codeInput.value.length >= 4) validateCode(codeInput.value.slice(0,4));
+    if (e.key==='Enter' && codeInput.value.length>=4) validateCode(codeInput.value.slice(0,4));
   });
 
   function validateCode(entered: string) {
-    if (entered === currentCode) {
+    if (entered===currentCode) {
       const target = currentItem;
       closeModal();
       if (target) {
-        if (!tourStarted) { tourStarted = true; document.getElementById('stat-start')!.textContent = fmt24(new Date()); }
+        startElapsedTimer();
         target.classList.add('done');
         target.querySelector<HTMLElement>('.item-ts')!.textContent = fmt24(new Date());
         if (navigator.vibrate) navigator.vibrate([30,20,60]);
@@ -820,18 +1052,15 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
         scrollToNext(target);
       }
     } else {
-      codeErr.style.display = 'block';
-      pinBoxes.forEach(b => { b.style.borderColor = '#fca5a5'; b.style.background = '#fef2f2'; });
+      codeErr.style.display='block';
+      pinBoxes.forEach(b => { b.style.borderColor='#fca5a5'; b.style.background='#fef2f2'; });
       pinView.classList.add('shake');
-      setTimeout(() => {
-        pinView.classList.remove('shake');
-        pinBoxes.forEach(b => { b.style.borderColor = ''; b.style.background = ''; });
-      }, 350);
+      setTimeout(() => { pinView.classList.remove('shake'); pinBoxes.forEach(b => { b.style.borderColor=''; b.style.background=''; }); }, 350);
       clearPIN(); setTimeout(() => codeInput.focus(), 50);
     }
   }
 
-  // ── CAMERA ─────────────────────────────────────────────────────
+  // ── CAMERA ───────────────────────────────────────────────────
   function showPINView() { pinView.classList.remove('hidden'); camView.classList.remove('active'); }
 
   async function startCamera() {
@@ -840,100 +1069,143 @@ const GRAND_TOTAL = doorItems.length + buildingRooms.length + chapelItems.length
       const video  = document.getElementById('qr-video') as HTMLVideoElement;
       const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
       const ctx = canvas.getContext('2d')!;
-      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
-      video.srcObject = cameraStream; await video.play();
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}} });
+      video.srcObject=cameraStream; await video.play();
 
       const handleQR = (data: string) => {
         if (!/^\d{4}$/.test(data)) return false;
         stopCamera(); showPINView();
-        codeInput.value = data; renderPIN(data); validateCode(data);
+        codeInput.value=data; renderPIN(data); validateCode(data);
         return true;
       };
 
       if ('BarcodeDetector' in window) {
-        const bd = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
+        const bd = new (window as any).BarcodeDetector({ formats:['qr_code'] });
         const loop = async () => {
           if (!cameraStream) return;
-          try { const r = await bd.detect(video); if (r.length && handleQR(r[0].rawValue.trim())) return; } catch {}
-          cameraRAF = requestAnimationFrame(loop);
+          try { const r=await bd.detect(video); if(r.length && handleQR(r[0].rawValue.trim())) return; } catch {}
+          cameraRAF=requestAnimationFrame(loop);
         };
-        cameraRAF = requestAnimationFrame(loop);
+        cameraRAF=requestAnimationFrame(loop);
       } else {
         const jsQR = await loadJsQR();
         const loop = () => {
-          if (!cameraStream || video.readyState < 2) { cameraRAF = requestAnimationFrame(loop); return; }
-          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-          ctx.drawImage(video, 0, 0);
-          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
-          if (r && handleQR(r.data.trim())) return;
-          cameraRAF = requestAnimationFrame(loop);
+          if (!cameraStream||video.readyState<2) { cameraRAF=requestAnimationFrame(loop); return; }
+          canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+          ctx.drawImage(video,0,0);
+          const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+          const r=jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+          if(r && handleQR(r.data.trim())) return;
+          cameraRAF=requestAnimationFrame(loop);
         };
-        cameraRAF = requestAnimationFrame(loop);
+        cameraRAF=requestAnimationFrame(loop);
       }
     } catch { showPINView(); alert('Camera access denied. Enter code manually.'); }
   }
 
   function stopCamera() {
-    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-    if (cameraRAF)    { cancelAnimationFrame(cameraRAF); cameraRAF = null; }
+    if (cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+    if (cameraRAF)    { cancelAnimationFrame(cameraRAF); cameraRAF=null; }
   }
-
   async function loadJsQR(): Promise<any> {
     if ((window as any).jsQR) return (window as any).jsQR;
-    return new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
-      s.onload = () => res((window as any).jsQR); s.onerror = rej;
+    return new Promise((res,rej) => {
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+      s.onload=()=>res((window as any).jsQR); s.onerror=rej;
       document.head.appendChild(s);
     });
   }
-
   document.getElementById('scan-btn')!.addEventListener('click', startCamera);
   document.getElementById('cancel-scan')!.addEventListener('click', () => { stopCamera(); showPINView(); });
 
-  // ── SUBMIT ─────────────────────────────────────────────────────
+  // ── SUBMIT ───────────────────────────────────────────────────
   document.getElementById('submit-btn')!.addEventListener('click', () => {
     if (submitted) return;
     const inspector = inspInput.value.trim() || 'Unknown';
     const ts = fmtAMPM(new Date());
-    const flagged = document.querySelectorAll('.item.flagged').length;
-    const flagNote = flagged > 0 ? `\n⚠ ${flagged} item${flagged > 1 ? 's' : ''} flagged for follow-up` : '';
+
+    const flaggedItems = Array.from(document.querySelectorAll<HTMLElement>('.item.flagged'));
+    const flagCount = flaggedItems.length;
+    const flagLines = flaggedItems.map(item => {
+      const id   = item.querySelector<HTMLElement>('.item-id')?.textContent?.trim() || '';
+      const name = item.querySelector<HTMLElement>('.item-name')?.textContent?.trim() || '';
+      const note = (item.dataset.flagNote || '').trim();
+      return { id, name, note, text: note ? `${id} ${name}: ${note}` : `${id} ${name}` };
+    });
+
+    const flagNote = flagCount > 0
+      ? `\n\n⚠ ${flagCount} item${flagCount>1?'s':''} flagged:\n${flagLines.map(f=>`• ${f.text}`).join('\n')}`
+      : '';
+
     if (!confirm(`Submit inspection report?\n\nInspector: ${inspector}\nTime: ${ts}\n${GRAND_TOTAL}/${GRAND_TOTAL} items cleared${flagNote}`)) return;
 
     submitted = true;
-    document.getElementById('submit-bar')!.style.display = 'none';
+    if (elapsedInterval) { clearInterval(elapsedInterval); elapsedInterval=null; }
 
+    // Duration string
+    let durationText = '';
+    if (tourStartTime) {
+      const secs = Math.floor((Date.now()-tourStartTime)/1000);
+      const mm = Math.floor(secs/60), ss = secs%60;
+      durationText = `Tour duration: ${mm}m ${ss}s`;
+    }
+
+    // Increment rounds counter
+    const key = getRoundsKey();
+    localStorage.setItem(key, String(parseInt(localStorage.getItem(key)||'0',10)+1));
+    updateRoundsDisplay();
+
+    document.getElementById('submit-bar')!.style.display='none';
     const sv = document.getElementById('submitted-view')!;
-    sv.style.display = 'flex';
+    sv.style.display='flex';
     document.getElementById('submit-ts')!.textContent = `Inspector: ${inspector}  ·  ${ts}`;
+    const durEl = document.getElementById('submit-duration')!;
+    durEl.textContent = durationText;
+    durEl.style.display = durationText ? 'block' : 'none';
 
-    const flagsEl = document.getElementById('submit-flags')!;
-    if (flagged > 0) {
-      flagsEl.textContent = `⚠ ${flagged} item${flagged > 1 ? 's' : ''} flagged for follow-up`;
-      flagsEl.style.display = 'block';
+    if (flagCount > 0) {
+      const flagsEl  = document.getElementById('submit-flags')!;
+      const flagsList = document.getElementById('submit-flags-list')!;
+      flagsList.innerHTML = flagLines.map(f =>
+        `<div style="margin-bottom:4px;">• <strong>${f.id} ${f.name}</strong>${f.note?`<br><span style="font-size:12px;opacity:0.75;padding-left:14px;">${f.note}</span>`:''}</div>`
+      ).join('');
+      flagsEl.style.display='block';
     }
 
     if (navigator.vibrate) navigator.vibrate([50,30,50,30,100]);
   });
 
+  // ── NEW ROUND ────────────────────────────────────────────────
   document.getElementById('new-round-btn')!.addEventListener('click', () => {
     if (!confirm('Start a new inspection round? All progress will be cleared.')) return;
-    submitted = false; tourStarted = false;
-    document.getElementById('submitted-view')!.style.display = 'none';
-    document.getElementById('submit-bar')!.style.display = 'block';
-    document.getElementById('submit-flags')!.style.display = 'none';
+    submitted=false; tourStarted=false; tourStartTime=null;
+    if (elapsedInterval) { clearInterval(elapsedInterval); elapsedInterval=null; }
+
+    document.getElementById('submitted-view')!.style.display='none';
+    document.getElementById('submit-bar')!.style.display='block';
+    document.getElementById('submit-flags')!.style.display='none';
+    document.getElementById('submit-flags-list')!.innerHTML='';
+
     document.querySelectorAll<HTMLElement>('.item.done').forEach(item => {
       item.classList.remove('done');
-      item.querySelector<HTMLElement>('.item-ts')!.textContent = '';
+      item.querySelector<HTMLElement>('.item-ts')!.textContent='';
     });
-    document.querySelectorAll<HTMLElement>('.item.flagged').forEach(item => item.classList.remove('flagged'));
-    document.getElementById('stat-start')!.textContent = '--:--';
+    document.querySelectorAll<HTMLElement>('.item.flagged').forEach(item => {
+      item.classList.remove('flagged');
+      item.dataset.flagNote='';
+    });
+    document.querySelectorAll<HTMLElement>('.flag-note-wrap.open').forEach(wrap => {
+      wrap.classList.remove('open');
+      wrap.querySelector<HTMLTextAreaElement>('.flag-note-textarea')!.value='';
+    });
+
+    document.getElementById('stat-start')!.textContent='--:--';
     const pill = document.getElementById('status-pill')!;
-    pill.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#dbeafe;color:#2563eb;flex-shrink:0;';
-    pill.textContent = 'IN PROGRESS';
+    pill.style.cssText='font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:#dbeafe;color:#2563eb;flex-shrink:0;';
+    pill.textContent='IN PROGRESS';
     buildRoundInfo(); updateProgress();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top:0, behavior:'smooth' });
   });
 </script>
 
